@@ -449,6 +449,108 @@ header {
 
 .quest-icon {
   border: 1px solid #9560ed;
+
+:root {
+  --bg: #05040b;
+  --panel: #100c1b;
+  --panel2: #19112a;
+  --blue: #9860ff;
+  --cyan: #65d9ff;
+  --muted: #9286aa;
+  --line: rgba(153, 93, 255, .35);
+  --white: #f4efff;
+  --green: #75ffc8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--white);
+  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 0%, #29134b 0%, transparent 48%),
+    radial-gradient(ellipse at 100% 70%, #111c3a 0%, transparent 45%),
+    #05040b;
+}
+
+header {
+  border-bottom: 1px solid var(--line);
+  background: rgba(8, 5, 17, .85);
+}
+
+.logo {
+  color: #c6a3ff;
+  text-shadow: 0 0 8px #8b45ff, 0 0 25px #6121c9;
+  letter-spacing: 5px;
+}
+
+.panel {
+  position: relative;
+  background: linear-gradient(135deg,
+    rgba(30, 17, 52, .96),
+    rgba(8, 10, 23, .98));
+  border: 1px solid rgba(160, 105, 255, .5);
+  border-radius: 3px;
+  box-shadow:
+    0 0 12px rgba(129, 62, 255, .12),
+    inset 0 0 22px rgba(95, 44, 180, .08);
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 35px;
+  height: 3px;
+  background: #c7a0ff;
+  box-shadow: 0 0 12px #9c55ff;
+}
+
+.section-heading {
+  color: #bd96ff;
+  letter-spacing: 4px;
+}
+
+.avatar {
+  background: linear-gradient(145deg, #3d1b71, #090817);
+  border: 1px solid #a36bff;
+  border-radius: 3px;
+  box-shadow: 0 0 22px rgba(151, 78, 255, .3);
+}
+
+.player-name {
+  text-shadow: 0 0 12px rgba(163, 107, 255, .4);
+}
+
+.rank, .level, .stat-value {
+  color: #9fcbff;
+  text-shadow: 0 0 12px rgba(82, 160, 255, .5);
+}
+
+.progress {
+  background: #211633;
+  border: 1px solid rgba(151, 105, 255, .2);
+  border-radius: 2px;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, #6630dc, #9e6aff, #68dcff);
+  box-shadow: 0 0 15px #975cff;
+}
+
+.stat, .branch {
+  background: linear-gradient(145deg, #19112a, #090a16);
+  border: 1px solid rgba(140, 97, 218, .35);
+  border-radius: 3px;
+}
+
+.quest-icon {
+  border: 1px solid #9560ed;
   border-radius: 3px;
   color: #b991ff;
 }
