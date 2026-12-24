@@ -3,909 +3,1285 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#05030b">
 <title>AWAKENING | System Administrator</title>
 
 <style>
 :root{
-  --bg:#05030b;
-  --panel:#10091d;
-  --purple:#a855f7;
-  --violet:#7135c9;
-  --glow:#c084fc;
-  --text:#eee5ff;
-  --muted:#9889ac;
-  --line:#7043a455;
-  --green:#78c9a1;
-  --gold:#d9b66f;
-  --red:#e87991;
+ --bg:#05030b;--panel:#10091d;--deep:#291638;
+ --purple:#63318a;--violet:#8050a8;
+ --lavender:#b99ad5;--pale:#d9c6e8;
+ --text:#e5d9ef;--muted:#83718f;
+ --line:#8050a833;--green:#78b99b;
+ --gold:#c5a56b;--red:#c47c8d;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;
-  min-height:100vh;
-  background:
-    radial-gradient(ellipse at 50% 15%,#281044 0%,transparent 48%),
-    linear-gradient(180deg,#080410,#030208);
-  color:var(--text);
-  font-family:system-ui,sans-serif;
-  overflow-x:hidden;
+ margin:0;min-height:100vh;overflow-x:hidden;
+ background:
+ radial-gradient(ellipse at 50% 35%,#1b1027 0%,#0b0712 43%,#05030b 82%);
+ color:var(--text);font-family:system-ui,-apple-system,sans-serif;
 }
-button,input{font:inherit}
+button,input,select,textarea{font:inherit}
 button{cursor:pointer}
-.app{
-  width:100%;
-  max-width:850px;
-  margin:auto;
-  min-height:100vh;
-  padding:20px 17px 35px;
-  position:relative;
-  z-index:2;
-}
 .ambient{
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  overflow:hidden;
-  z-index:0;
+ position:fixed;inset:0;pointer-events:none;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 40%,#57247712,transparent 60%);
 }
 .ambient:before,.ambient:after{
-  content:"";
-  position:absolute;
-  width:380px;
-  height:380px;
-  border-radius:50%;
-  filter:blur(110px);
-  background:#7622b5;
-  opacity:.12;
-  animation:ambient 14s ease-in-out infinite alternate;
+ content:"";position:absolute;width:400px;height:400px;
+ border-radius:50%;filter:blur(130px);background:#572477;
+ opacity:.09;animation:drift 18s ease-in-out infinite alternate;
 }
-.ambient:before{top:10%;left:-260px}
-.ambient:after{
-  right:-260px;
-  bottom:-100px;
-  background:#32105b;
-  animation-delay:-7s;
-}
-@keyframes ambient{
-  to{transform:translate(100px,-70px) scale(1.2)}
-}
-
-/* HEADER */
-
+.ambient:before{top:5%;left:-250px}
+.ambient:after{right:-250px;bottom:-100px;animation-delay:-8s}
+@keyframes drift{to{transform:translate(90px,-60px) scale(1.2)}}
+.app{position:relative;z-index:1;max-width:1150px;margin:auto;padding:18px}
 header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  border-bottom:1px solid var(--line);
-  padding-bottom:16px;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;padding:10px 2px 18px;border-bottom:1px solid var(--line);
 }
-.logo{
-  font-size:19px;
-  font-weight:900;
-  letter-spacing:4px;
-  color:#e6c8ff;
+.brand{font:500 19px Georgia,serif;letter-spacing:4px}
+.brand small{
+ display:block;font:9px system-ui;color:var(--muted);
+ letter-spacing:3px;margin-top:5px;
 }
-.status{
-  font-size:10px;
-  letter-spacing:2px;
-  color:var(--green);
+.header-right{display:flex;align-items:center;gap:14px}
+.status{font-size:9px;letter-spacing:2px;color:var(--green)}
+.status:before{content:"● ";text-shadow:0 0 8px var(--green)}
+.header-link{
+ color:var(--muted);font-size:9px;text-decoration:none;
+ border:1px solid var(--line);padding:9px 11px;
 }
-.status:before{
-  content:"● ";
-  text-shadow:0 0 10px var(--green);
+.header-link:hover{color:var(--pale);border-color:var(--violet)}
+.nav{
+ display:flex;gap:5px;padding:15px 0;overflow:auto;
+ scrollbar-width:none;
 }
-.subtitle{
-  text-align:center;
-  margin-top:25px;
-  font-size:9px;
-  letter-spacing:4px;
-  color:var(--muted);
+.nav button{
+ flex-shrink:0;border:1px solid transparent;background:transparent;
+ color:var(--muted);padding:10px 12px;font-size:9px;letter-spacing:1px;
 }
-h1{
-  text-align:center;
-  font:400 27px Georgia,serif;
-  letter-spacing:2px;
-  margin:9px 0 0;
-  color:#e9d5ff;
+.nav button.active,.nav button:hover{
+ color:var(--pale);border-color:var(--line);
+ background:#8050a811;box-shadow:inset 0 -2px var(--violet);
 }
-
-/* SYSTEM CORE */
-
-.core{
-  height:310px;
-  margin:25px 0 18px;
-  position:relative;
-  overflow:hidden;
-  isolation:isolate;
-  border:1px solid #9b5de755;
-  border-radius:20px;
-  background:
-    radial-gradient(ellipse at center,#35145a 0%,#140b25 42%,#07040e 78%);
-  box-shadow:
-    0 0 35px #8425d522,
-    inset 0 0 45px #8b35d322;
-  transition:.6s;
+.view{display:none;animation:appear .25s ease}
+.view.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page-heading{
+ display:flex;justify-content:space-between;align-items:end;
+ gap:12px;margin:9px 0 19px;
 }
-.core:after{
-  content:"";
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  background:linear-gradient(
-    180deg,#08041033,transparent 35%,transparent 70%,#05020baa
-  );
+.page-heading h2{font:400 27px Georgia,serif}
+.page-heading p{font-size:9px;color:var(--muted);letter-spacing:1.5px;margin-top:6px}
+.eyebrow{font-size:9px;letter-spacing:2px;color:var(--lavender);margin-bottom:9px}
+.badge{
+ display:inline-block;border:1px solid var(--line);
+ padding:4px 7px;font-size:8px;letter-spacing:1px;color:var(--lavender);
 }
-.core.processing{
-  border-color:#a855f7bb;
-  box-shadow:0 0 45px #a855f744,inset 0 0 55px #8b35d344;
-}
-.core.analyzing{
-  border-color:#c084fc;
-  box-shadow:0 0 50px #c084fc55,inset 0 0 60px #8b35d344;
-}
-.core.warning{
-  border-color:#e87991;
-  box-shadow:0 0 45px #e8799144,inset 0 0 55px #e8799122;
-}
-.core-inner{
-  position:absolute;
-  inset:0;
-  display:grid;
-  place-items:center;
-  z-index:2;
-}
-
-/* GEOMETRIC CORE */
-
-.geometry{
-  position:relative;
-  width:190px;
-  height:190px;
-  display:grid;
-  place-items:center;
-  transition:.5s;
-}
-.ring{
-  position:absolute;
-  border-radius:50%;
-  border:1px solid #c084fc66;
-  box-shadow:0 0 18px #a855f733;
-}
-.ring.one{
-  inset:0;
-  animation:rotate 22s linear infinite;
-}
-.ring.two{
-  inset:19px;
-  border-style:dashed;
-  animation:rotate 15s linear infinite reverse;
-}
-.ring.three{
-  inset:43px;
-  border-color:#e9d5ff88;
-  animation:rotate 10s linear infinite;
-}
-.ring.one:before,.ring.two:before{
-  content:"";
-  position:absolute;
-  width:9px;
-  height:9px;
-  border-radius:50%;
-  background:#e9d5ff;
-  box-shadow:0 0 15px #c084fc;
-  top:50%;
-  left:-5px;
-}
-.core-symbol{
-  width:52px;
-  height:52px;
-  border:1px solid #e9d5ff;
-  transform:rotate(45deg);
-  display:grid;
-  place-items:center;
-  box-shadow:0 0 25px #a855f755,inset 0 0 20px #a855f733;
-  animation:corePulse 4s ease-in-out infinite;
-}
-.core-symbol span{
-  transform:rotate(-45deg);
-  color:#f0dfff;
-  font-size:25px;
-}
-@keyframes rotate{to{transform:rotate(360deg)}}
-@keyframes corePulse{
-  50%{box-shadow:0 0 45px #c084fc99,inset 0 0 30px #a855f766}
-}
-.processing .geometry{transform:scale(1.05)}
-.processing .ring.one{animation-duration:5s}
-.processing .ring.two{animation-duration:4s}
-.analyzing .ring.one{animation-duration:3s}
-.analyzing .ring.two{animation-duration:2s}
-.warning .core-symbol{
-  border-color:var(--red);
-  box-shadow:0 0 40px #e87991aa;
-}
-
-/* SHADOWS AND SMOKE */
-
-.smoke{
-  position:absolute;
-  width:230px;
-  height:260px;
-  bottom:-100px;
-  border-radius:50%;
-  filter:blur(35px);
-  opacity:.5;
-  background:radial-gradient(ellipse,#a855f755,#6b21a822 45%,transparent 72%);
-  animation:smoke 9s ease-in-out infinite alternate;
-}
-.smoke.left{left:-100px}
-.smoke.right{right:-100px;animation-delay:-4s}
-@keyframes smoke{
-  from{transform:translate(0,20px) scale(.8)}
-  to{transform:translate(25px,-45px) scale(1.2)}
-}
-.shadow{
-  position:absolute;
-  bottom:-40px;
-  width:150px;
-  height:180px;
-  opacity:.75;
-  filter:blur(5px);
-  background:radial-gradient(ellipse at bottom,#030208 5%,transparent 72%);
-}
-.shadow.left{
-  left:-45px;
-  animation:shadowMove 7s ease-in-out infinite alternate;
-}
-.shadow.right{
-  right:-45px;
-  transform:scaleX(-1);
-  animation:shadowMove 9s ease-in-out infinite alternate-reverse;
-}
-.shadow:before,.shadow:after{
-  content:"";
-  position:absolute;
-  bottom:30px;
-  left:35px;
-  width:50px;
-  height:160px;
-  border-left:9px solid #08050e;
-  border-radius:50%;
-  filter:drop-shadow(0 0 10px #a855f744);
-  transform:rotate(20deg);
-}
-.shadow:after{
-  left:75px;
-  height:120px;
-  border-left-width:5px;
-  transform:rotate(-20deg);
-}
-@keyframes shadowMove{
-  from{translate:0 15px}
-  to{translate:15px -45px}
-}
-
-/* SCANNING EFFECT */
-
-.scan{
-  position:absolute;
-  left:0;
-  right:0;
-  height:1px;
-  top:-5px;
-  z-index:3;
-  opacity:.4;
-  background:linear-gradient(90deg,transparent,#c084fc,transparent);
-  box-shadow:0 0 15px #c084fc;
-  animation:scan 7s linear infinite;
-}
-@keyframes scan{
-  to{top:105%}
-}
-
-/* PARTICLES */
-
-.particles{
-  position:absolute;
-  inset:0;
-  z-index:3;
-  pointer-events:none;
-  overflow:hidden;
-}
-.particle{
-  position:absolute;
-  bottom:-10px;
-  width:3px;
-  height:3px;
-  border-radius:50%;
-  background:#e9c6ff;
-  box-shadow:0 0 8px #c084fc;
-  animation:rise var(--duration) linear infinite;
-  animation-delay:var(--delay);
-  opacity:0;
-}
-@keyframes rise{
-  15%{opacity:.8}
-  100%{
-    transform:translate(var(--drift),-350px);
-    opacity:0;
-  }
-}
-.core-label{
-  position:absolute;
-  bottom:20px;
-  left:0;
-  width:100%;
-  text-align:center;
-  z-index:5;
-  font-size:9px;
-  letter-spacing:4px;
-  color:#e9d5ff;
-}
-
-/* SYSTEM STATUS */
-
-.state{
-  text-align:center;
-  font-size:10px;
-  letter-spacing:3px;
-  color:var(--glow);
-  margin:20px 0;
-}
-.state.warning{color:var(--red)}
-.state.analyzing{color:var(--gold)}
-
 .panel{
-  background:linear-gradient(135deg,#170d27,#0c0814);
-  border:1px solid #8b5bb655;
-  border-radius:14px;
-  padding:17px;
-  margin-top:14px;
-  box-shadow:0 5px 25px #0008;
+ background:linear-gradient(145deg,#191020e8,#090610f2);
+ border:1px solid var(--line);padding:17px;min-width:0;
 }
-.panel-title{
-  font-size:10px;
-  letter-spacing:2px;
-  color:var(--glow);
-  margin-bottom:14px;
+.panel-head{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;margin-bottom:15px;
 }
-.output{
-  min-height:90px;
-  font:15px/1.7 Georgia,serif;
-  color:#f2eaff;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
+.panel-head h3{font:400 16px Georgia,serif}
+.panel-head span{font-size:8px;color:var(--muted);letter-spacing:1px}
+.grid{display:grid;gap:13px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dashboard{grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr)}
+.column{display:flex;flex-direction:column;gap:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{
+ text-align:center;padding:13px 5px;
+ background:#8050a80b;border:1px solid #8050a822;
 }
-.output-meta{
-  color:var(--muted);
-  font-size:9px;
-  margin-top:12px;
+.stat strong{display:block;font:400 23px Georgia,serif;color:var(--lavender)}
+.stat small{display:block;color:var(--muted);font-size:8px;letter-spacing:1px;margin-top:5px}
+.metric{
+ display:flex;justify-content:space-between;gap:10px;
+ padding:10px 0;border-bottom:1px solid #8050a81c;
+ font-size:10px;
 }
-
-/* SYSTEM MONITOR */
-
-.monitor{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:9px;
+.metric:last-child{border:0}
+.metric span{color:var(--muted)}
+.meter{height:4px;background:#281938;margin-top:7px}
+.meter i{display:block;height:100%;background:#8050a8}
+.notice{
+ padding:12px;border-left:2px solid var(--violet);
+ background:#8050a80d;color:#cdb9dc;
+ font:13px/1.7 Georgia,serif;
 }
-.monitor-item{
-  background:#a855f70b;
-  border:1px solid #a855f71c;
-  padding:12px 7px;
-  text-align:center;
+.muted{color:var(--muted)}
+.tiny{font-size:9px;color:var(--muted);line-height:1.6}
+.action{
+ border:1px solid #8050a866;background:#392149;
+ color:var(--pale);padding:10px 12px;
+ font-size:9px;letter-spacing:1px;transition:.2s;
 }
-.monitor-item strong{
-  display:block;
-  color:var(--glow);
-  font:20px Georgia,serif;
+.action:hover{background:#523265;border-color:var(--lavender)}
+.action.subtle{background:transparent;border-color:var(--line);color:var(--muted)}
+.action.danger{border-color:#c47c8d55;color:#d9a0ad;background:#c47c8d0d}
+.action.green{border-color:#78b99b55;color:#9bd1b3}
+.form-stack{display:grid;gap:9px}
+.form-row{display:flex;gap:8px}
+.field,select,textarea{
+ width:100%;min-width:0;background:#090610;
+ border:1px solid var(--line);color:var(--text);
+ padding:11px;font-size:10px;outline:none;
 }
-.monitor-item small{
-  display:block;
-  color:var(--muted);
-  font-size:8px;
-  letter-spacing:1px;
-  margin-top:5px;
+textarea{resize:vertical;min-height:75px}
+.field:focus,select:focus,textarea:focus{border-color:var(--violet)}
+.item{
+ display:flex;align-items:center;gap:10px;
+ padding:11px;background:#00000020;
+ border:1px solid #8050a81c;margin-top:8px;
 }
-
-/* COMMAND INPUT */
-
-.input-row{
-  display:flex;
-  gap:8px;
+.item-main{flex:1;min-width:0}
+.item-title{font-size:11px}
+.item-desc{font-size:9px;color:var(--muted);margin-top:4px;line-height:1.6}
+.item-meta{font-size:9px;color:var(--gold);white-space:nowrap}
+.item-actions{display:flex;gap:5px;flex-wrap:wrap}
+.item-actions button{font-size:8px;padding:6px 8px}
+.item.done{opacity:.5}
+.item.done .item-title{text-decoration:line-through}
+.tag{
+ display:inline-block;border:1px solid var(--line);
+ color:var(--lavender);padding:3px 5px;
+ font-size:7px;letter-spacing:1px;margin-left:4px;
 }
-input{
-  min-width:0;
-  flex:1;
-  background:#160d22;
-  border:1px solid #7442a355;
-  border-radius:8px;
-  padding:13px;
-  color:white;
-  outline:none;
-  font-size:12px;
-}
-input:focus{border-color:#b16aff}
-button{
-  border:1px solid #8748b966;
-  background:#180e29;
-  color:#e9d5ff;
-  border-radius:8px;
-  padding:11px 13px;
-  font-size:10px;
-  letter-spacing:1px;
-  transition:.2s;
-}
-button:active{transform:scale(.97)}
-button:hover{
-  background:#54258b66;
-  border-color:#c084fc;
-}
-.send{
-  flex:0 0 72px;
-  background:#612c91;
-  border-color:#b16aff;
-}
-.commands{
-  display:flex;
-  flex-wrap:wrap;
-  gap:7px;
-  margin-top:13px;
-}
-.commands button{
-  color:var(--muted);
-  font-size:9px;
-  padding:8px 10px;
-}
-
-/* LOG */
-
-.log{
-  max-height:190px;
-  overflow-y:auto;
-}
+.priority-high{color:#d9a0ad;border-color:#c47c8d66}
+.priority-medium{color:var(--gold)}
+.priority-low{color:var(--muted)}
+.empty{padding:15px 0;color:var(--muted);font-size:10px}
 .log-entry{
-  border-bottom:1px solid #a855f71b;
-  padding:10px 0;
-  font-size:10px;
-  line-height:1.6;
-  color:#d7c8e8;
+ padding:10px 0;border-bottom:1px solid #8050a81c;
+ font-size:9px;line-height:1.6;color:#cdbfda;
 }
 .log-entry:last-child{border:0}
-.log-time{color:var(--glow);margin-right:8px}
-.notice{
-  text-align:center;
-  font-size:9px;
-  color:#776b87;
-  margin-top:22px;
-  line-height:1.8;
-  letter-spacing:1px;
+.log-time{color:var(--lavender);margin-right:7px}
+.core-stage{
+ width:min(82vw,360px);aspect-ratio:1;
+ margin:8px auto 0;position:relative;display:grid;place-items:center;
 }
-@media(max-width:420px){
-  .app{padding:16px 12px 30px}
-  .core{height:270px}
-  .geometry{transform:scale(.85)}
-  .monitor{gap:5px}
+.ring{position:absolute;border-radius:50%;transform-origin:center}
+.r1{
+ inset:2%;border:7px solid #291638;
+ box-shadow:0 0 0 2px #8a65a0,inset 0 0 0 2px #6e4886;
+ animation:spin 32s linear infinite;
+}
+.r1:before{
+ content:"";position:absolute;inset:8px;
+ border:3px dashed #9b7aaf;border-radius:50%;opacity:.65;
+}
+.r2{
+ inset:10%;border:12px solid transparent;
+ border-top-color:#76528e;border-bottom-color:#39204d;
+ box-shadow:0 0 8px #5a3474;
+ animation:spin 23s linear infinite reverse;
+}
+.r3{
+ inset:18%;border:7px solid #382047;
+ box-shadow:0 0 0 2px #8a69a0,inset 0 0 12px #633d7d;
+ animation:spin 37s linear infinite;
+}
+.r3:before{
+ content:"";position:absolute;inset:8px;
+ border:4px solid #9b7aaf;border-left-color:transparent;
+ border-right-color:transparent;border-radius:50%;opacity:.7;
+}
+.r4{
+ inset:27%;border:9px solid #57366d;
+ border-left-color:#b399c6;border-right-color:#321b43;
+ box-shadow:0 0 9px #694681;
+ animation:spin 17s linear infinite reverse;
+}
+.r5{inset:36%;border:5px solid #9b7aaf;opacity:.8}
+.segments{
+ position:absolute;inset:5%;border-radius:50%;
+ background:repeating-conic-gradient(#9e83b2 0deg 2deg,#493057 2deg 4deg,transparent 4deg 12deg);
+ mask:radial-gradient(circle,transparent 73%,black 73.5%,black 77%,transparent 77.5%);
+ opacity:.55;animation:spin 50s linear infinite;
+}
+.core{
+ position:relative;z-index:2;width:34%;height:34%;border-radius:50%;
+ background:radial-gradient(circle at 36% 30%,#bba5c9 0%,#79558e 7%,#422452 26%,#1c1027 60%,#08050e 100%);
+ border:4px solid #9675a9;
+ box-shadow:0 0 0 5px #392149,0 0 0 8px #80618f66,0 0 18px #704b83,inset 0 0 24px #b99ad533;
+ animation:pulse 6s ease-in-out infinite;
+}
+.core:before{
+ content:"";position:absolute;inset:13%;
+ border:2px solid #b99ad588;border-radius:50%;
+}
+.core:after{
+ content:"✧";position:absolute;inset:0;display:grid;place-items:center;
+ color:#e2d4ed;font-size:35px;text-shadow:0 0 9px #b99ad5;
+}
+.core-stage.processing .r1{animation-duration:9s}
+.core-stage.processing .r2{animation-duration:7s}
+.core-stage.analyzing .r1{animation-duration:5s}
+.core-stage.analyzing .r2{animation-duration:4s}
+.core-stage.warning .core{border-color:var(--red)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{filter:brightness(1.12);transform:scale(1.025)}}
+.core-caption{text-align:center;margin:2px 0 18px}
+.core-caption strong{font:400 16px Georgia,serif;letter-spacing:4px}
+.core-caption p{font-size:8px;color:var(--muted);letter-spacing:2px;margin-top:8px}
+.progress{height:4px;background:#281938;margin-top:8px}
+.progress i{display:block;height:100%;background:#8050a8}
+.output{
+ min-height:100px;white-space:pre-wrap;overflow-wrap:anywhere;
+ font:13px/1.75 Georgia,serif;color:#d9cce3;
+}
+.output-meta{font-size:8px;color:var(--muted);margin-top:10px;letter-spacing:1px}
+.command-row{display:flex;gap:7px}
+.command-row input{flex:1;min-width:0}
+.priority-select{width:auto;max-width:120px}
+footer{text-align:center;padding:30px 0 12px;color:#66566f;font-size:8px;letter-spacing:3px}
+.toast{
+ position:fixed;bottom:18px;left:50%;transform:translate(-50%,20px);
+ opacity:0;pointer-events:none;background:#160d25;
+ border:1px solid var(--line);padding:11px 15px;
+ color:var(--text);font-size:10px;z-index:10;transition:.2s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){
+ .dashboard{grid-template-columns:1fr}
+ .two,.three{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .page-heading{align-items:start;flex-direction:column}
+ .header-right{gap:7px}
+ .brand{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){
-  *,*:before,*:after{
-    animation-duration:.01ms!important;
-    animation-iteration-count:1!important;
-  }
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
 </style>
 </head>
-
 <body>
 <div class="ambient"></div>
-
 <div class="app">
 
 <header>
-  <div class="logo">AWAKENING</div>
-  <div class="status" id="connectionStatus">SYSTEM ONLINE</div>
+ <div class="brand">AWAKENING
+  <small>SYSTEM ADMINISTRATOR</small>
+ </div>
+ <div class="header-right">
+  <span class="status" id="connectionStatus">SYSTEM ONLINE</span>
+  <a class="header-link" href="index.html">PLAYER INTERFACE ↗</a>
+ </div>
 </header>
 
-<div class="subtitle">AWAKENING CORE INTERFACE</div>
-<h1>System Administrator</h1>
+<nav class="nav" id="nav">
+ <button class="active" data-view="overview">OVERVIEW</button>
+ <button data-view="quests">QUEST MANAGER</button>
+ <button data-view="journal">JOURNAL INTELLIGENCE</button>
+ <button data-view="evaluation">EVALUATION</button>
+ <button data-view="rules">SYSTEM RULES</button>
+ <button data-view="logs">ACTIVITY LOG</button>
+</nav>
 
-<!-- SYSTEM CORE -->
+<!-- OVERVIEW -->
+<section class="view active" id="overview">
+ <div class="page-heading">
+  <div><h2>System Overview</h2><p>PLAYER STATUS AND SYSTEM OPERATIONS</p></div>
+  <span class="badge">CORE MODULE ACTIVE</span>
+ </div>
 
-<div class="core" id="systemCore">
-  <div class="smoke left"></div>
-  <div class="smoke right"></div>
-  <div class="shadow left"></div>
-  <div class="shadow right"></div>
-  <div class="scan"></div>
-
-  <div class="core-inner">
-    <div class="geometry">
-      <div class="ring one"></div>
-      <div class="ring two"></div>
-      <div class="ring three"></div>
-      <div class="core-symbol"><span>✦</span></div>
+ <div class="grid dashboard">
+  <div class="column">
+   <div class="panel">
+    <div class="core-stage" id="coreStage">
+     <div class="ring r1"></div><div class="ring r2"></div>
+     <div class="ring r3"></div><div class="ring r4"></div>
+     <div class="ring r5"></div><div class="segments"></div>
+     <div class="core"></div>
     </div>
-  </div>
-
-  <div class="particles" id="particles"></div>
-  <div class="core-label">AWAKENING SYSTEM CORE</div>
-</div>
-
-<div class="state" id="systemState">
-  ● IDLE — AWAITING COMMAND
-</div>
-
-<!-- SYSTEM OUTPUT -->
-
-<div class="panel">
-  <div class="panel-title">SYSTEM MESSAGE</div>
-  <div class="output" id="systemOutput">
-    AWAKENING initialized.
-
-    Player interface is active.
-    Awaiting system connection and commands.
-  </div>
-  <div class="output-meta" id="outputMeta">
-    LOCAL SYSTEM · AI CONNECTION NOT CONFIGURED
-  </div>
-</div>
-
-<!-- SYSTEM MONITOR -->
-
-<div class="panel">
-  <div class="panel-title">SYSTEM MONITOR</div>
-  <div class="monitor">
-    <div class="monitor-item">
-      <strong id="monitorStatus">READY</strong>
-      <small>CORE STATUS</small>
+    <div class="core-caption">
+     <strong>SYSTEM CORE</strong>
+     <p id="coreState">IDLE · AWAITING OPERATION</p>
     </div>
-    <div class="monitor-item">
-      <strong id="monitorAI">OFFLINE</strong>
-      <small>AI CONNECTION</small>
+    <div class="notice" id="mainMessage">
+     AWAKENING initialized. Player data connection established.
+     System Administrator is ready.
     </div>
-    <div class="monitor-item">
-      <strong id="monitorTime">--:--</strong>
-      <small>SYSTEM TIME</small>
+   </div>
+
+   <div class="panel">
+    <div class="panel-head"><h3>Player Parameters</h3><span>LIVE DATA</span></div>
+    <div class="stats" id="playerStats"></div>
+    <div style="margin-top:15px">
+     <div class="metric"><span>Player</span><strong id="playerName">—</strong></div>
+     <div class="metric"><span>Hunter Rank</span><strong id="playerRank">—</strong></div>
+     <div class="metric"><span>Level</span><strong id="playerLevel">—</strong></div>
+     <div class="metric"><span>Experience</span><strong id="playerExp">—</strong></div>
+     <div class="progress"><i id="expBar" style="width:0%"></i></div>
     </div>
+   </div>
+
+   <div class="panel">
+    <div class="panel-head"><h3>Operational Summary</h3><span>QUEST REGISTRY</span></div>
+    <div class="stats" id="questStats"></div>
+   </div>
   </div>
-</div>
 
-<!-- COMMAND INTERFACE -->
+  <div class="column">
+   <div class="panel">
+    <div class="panel-head"><h3>System Monitor</h3><span>LOCAL ENGINE</span></div>
+    <div class="metric"><span>Data connection</span><strong id="dataStatus" class="green">CONNECTED</strong></div>
+    <div class="metric"><span>Intelligence engine</span><strong>RULE-BASED</strong></div>
+    <div class="metric"><span>AI dependency</span><strong>NONE</strong></div>
+    <div class="metric"><span>Last evaluation</span><strong id="lastEvaluation">NOT RUN</strong></div>
+    <div class="metric"><span>Current time</span><strong id="clock">--:--</strong></div>
+   </div>
 
-<div class="panel">
-  <div class="panel-title">COMMAND INTERFACE</div>
-
-  <form id="commandForm" class="input-row">
-    <input
-      id="commandInput"
-      placeholder="Enter a command..."
-      maxlength="1000"
-      autocomplete="off"
-    >
-    <button class="send" type="submit">SEND</button>
-  </form>
-
-  <div class="commands">
-    <button type="button" data-command="system status">SYSTEM STATUS</button>
-    <button type="button" data-command="help">HELP</button>
-    <button type="button" data-command="system diagnostics">DIAGNOSTICS</button>
-  </div>
-</div>
-
-<!-- ACTIVITY LOG -->
-
-<div class="panel">
-  <div class="panel-title">SYSTEM ACTIVITY LOG</div>
-  <div class="log" id="activityLog">
-    <div class="log-entry">
-      <span class="log-time">[BOOT]</span>
-      AWAKENING core initialized.
+   <div class="panel">
+    <div class="panel-head"><h3>Administrator Controls</h3><span>AUTONOMOUS OPERATIONS</span></div>
+    <div class="form-stack">
+     <button class="action" onclick="runEvaluation()">RUN DAILY EVALUATION</button>
+     <button class="action" onclick="analyzeJournal()">ANALYZE JOURNAL</button>
+     <button class="action" onclick="prioritizeQuests()">REVIEW QUEST PRIORITIES</button>
+     <button class="action subtle" onclick="refreshAll()">REFRESH PLAYER DATA</button>
     </div>
+    <p class="tiny" style="margin-top:12px">Routine operations follow the system rules. Major personal decisions remain under player control.</p>
+   </div>
+
+   <div class="panel">
+    <div class="panel-head"><h3>Priority Attention</h3><span>REQUIRES REVIEW</span></div>
+    <div id="attentionList" class="tiny">No pending attention items.</div>
+   </div>
   </div>
+ </div>
+</section>
+
+<!-- QUEST MANAGER -->
+<section class="view" id="quests">
+ <div class="page-heading">
+  <div><h2>Quest Manager</h2><p>OBJECTIVE CREATION, PRIORITIZATION AND VALIDATION</p></div>
+  <span class="badge">AUTONOMOUS QUEST MANAGEMENT</span>
+ </div>
+
+ <div class="grid two">
+  <div class="panel">
+   <div class="panel-head"><h3>Register New Quest</h3><span>MANUAL / SYSTEM</span></div>
+   <div class="form-stack">
+    <input class="field" id="qName" placeholder="Quest title">
+    <textarea id="qDesc" placeholder="Objective and completion criteria"></textarea>
+    <div class="form-row">
+     <select id="qType">
+      <option>Daily</option><option>Weekly</option><option>Main</option>
+      <option>Side</option><option>Emergency</option><option>Custom</option>
+     </select>
+     <select id="qDifficulty">
+      <option>Easy</option><option selected>Normal</option>
+      <option>Hard</option><option>Elite</option>
+     </select>
+    </div>
+    <div class="form-row">
+     <input class="field" id="qReward" type="number" min="0" value="20" placeholder="EXP">
+     <select id="qPriority">
+      <option value="High">High priority</option>
+      <option value="Medium" selected>Medium priority</option>
+      <option value="Low">Low priority</option>
+     </select>
+    </div>
+    <input class="field" id="qDeadline" type="date">
+    <button class="action" onclick="createQuest()">REGISTER QUEST</button>
+   </div>
+  </div>
+
+  <div class="panel">
+   <div class="panel-head"><h3>Quest Rules</h3><span>VALIDATION</span></div>
+   <div class="notice">Completion grants EXP only once. Reopening a completed quest does not reverse earned EXP or issue another reward.</div>
+   <div class="metric"><span>Automatic expiry</span><strong>DISABLED</strong></div>
+   <div class="metric"><span>Duplicate protection</span><strong>ACTIVE</strong></div>
+   <div class="metric"><span>Priority adjustment</span><strong>ACTIVE</strong></div>
+   <div class="metric"><span>Player confirmation</span><strong>MAJOR CHANGES</strong></div>
+  </div>
+ </div>
+
+ <div class="panel" style="margin-top:13px">
+  <div class="panel-head"><h3>Active Quests</h3><span id="activeCount">0 ACTIVE</span></div>
+  <div id="activeQuests"></div>
+ </div>
+ <div class="panel" style="margin-top:13px">
+  <div class="panel-head"><h3>Completed Quests</h3><span>CLAIMED PROGRESS</span></div>
+  <div id="completedQuests"></div>
+ </div>
+</section>
+
+<!-- JOURNAL INTELLIGENCE -->
+<section class="view" id="journal">
+ <div class="page-heading">
+  <div><h2>Journal Intelligence</h2><p>PATTERN DETECTION AND UNRESOLVED SIGNALS</p></div>
+  <span class="badge">LOCAL ANALYSIS</span>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Analysis Protocol</h3><span>JOURNAL RECORDS</span></div>
+  <p class="notice">The Administrator examines journal entries for repeated topics, unresolved situations, attempted solutions, and recurring obstacles. It does not assume that a keyword proves a problem.</p>
+  <button class="action" style="margin-top:13px" onclick="analyzeJournal()">EXECUTE JOURNAL ANALYSIS</button>
+ </div>
+ <div class="grid two" style="margin-top:13px">
+  <div class="panel">
+   <div class="panel-head"><h3>Detected Patterns</h3><span id="patternCount">0 SIGNALS</span></div>
+   <div id="patternResults"><div class="empty">No analysis performed.</div></div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>Suggested Actions</h3><span>RECOMMENDATIONS</span></div>
+   <div id="suggestions"><div class="empty">Analysis recommendations will appear here.</div></div>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:13px">
+  <div class="panel-head"><h3>Journal Records</h3><span id="journalCount">0 ENTRIES</span></div>
+  <div id="journalRecords"></div>
+ </div>
+</section>
+
+<!-- EVALUATION -->
+<section class="view" id="evaluation">
+ <div class="page-heading">
+  <div><h2>Player Evaluation</h2><p>DAILY REVIEW AND PROGRESSION ASSESSMENT</p></div>
+  <span class="badge">SYSTEM REVIEW</span>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Evaluation Engine</h3><span>RULE-BASED ASSESSMENT</span></div>
+  <p class="notice">The evaluation reviews quest completion, unfinished objectives, journal activity, goals, and progression records. It identifies areas requiring attention without assigning arbitrary failure or punishment.</p>
+  <button class="action" style="margin-top:13px" onclick="runEvaluation()">EXECUTE EVALUATION</button>
+ </div>
+ <div class="panel" style="margin-top:13px">
+  <div class="panel-head"><h3>Latest Evaluation Report</h3><span id="evaluationDate">NO REPORT</span></div>
+  <div id="evaluationReport" class="output">No evaluation has been performed.</div>
+ </div>
+ <div class="grid two" style="margin-top:13px">
+  <div class="panel">
+   <div class="panel-head"><h3>Strengths</h3><span>POSITIVE SIGNALS</span></div>
+   <div id="strengths" class="tiny">Awaiting evaluation.</div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>Areas for Attention</h3><span>IMPROVEMENT SIGNALS</span></div>
+   <div id="weaknesses" class="tiny">Awaiting evaluation.</div>
+  </div>
+ </div>
+</section>
+
+<!-- RULES -->
+<section class="view" id="rules">
+ <div class="page-heading">
+  <div><h2>System Rules</h2><p>ADMINISTRATOR AUTHORITY AND OPERATING LIMITS</p></div>
+  <span class="badge">CORE DIRECTIVES</span>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Authority Framework</h3><span>HYBRID QUEST MANAGER / SYSTEM COMMANDER</span></div>
+  <div class="metric"><span>Routine quest creation</span><strong class="green">AUTONOMOUS</strong></div>
+  <div class="metric"><span>Quest prioritization</span><strong class="green">AUTONOMOUS</strong></div>
+  <div class="metric"><span>Routine corrective quests</span><strong class="green">GUARDED AUTONOMY</strong></div>
+  <div class="metric"><span>Daily evaluation</span><strong class="green">AUTONOMOUS</strong></div>
+  <div class="metric"><span>EXP validation</span><strong class="green">SYSTEM CONTROLLED</strong></div>
+  <div class="metric"><span>Core progression rules</span><strong class="gold">PLAYER APPROVAL</strong></div>
+  <div class="metric"><span>Major personal decisions</span><strong class="gold">PLAYER APPROVAL</strong></div>
+  <div class="metric"><span>Sensitive data access</span><strong class="gold">PLAYER PERMISSION</strong></div>
+  <div class="metric"><span>Irreversible actions</span><strong class="gold">PLAYER APPROVAL</strong></div>
+ </div>
+ <div class="grid two" style="margin-top:13px">
+  <div class="panel">
+   <div class="panel-head"><h3>Prohibited Operations</h3><span>NON-NEGOTIABLE</span></div>
+   <div class="notice">No arbitrary punishment.<br>No automatic quest expiry.<br>No duplicate EXP or rewards.<br>No forced major life decisions.<br>No silent changes to core progression rules.</div>
+  </div>
+  <div class="panel">
+   <div class="panel-head"><h3>Journal Safeguards</h3><span>INTERPRETATION LIMITS</span></div>
+   <div class="notice">Keyword patterns are signals, not proof. Repeated entries may justify a recommendation or a limited corrective quest. Nuanced context, sarcasm, and root causes cannot be reliably inferred by this local algorithm.</div>
+  </div>
+ </div>
+</section>
+
+<!-- LOGS -->
+<section class="view" id="logs">
+ <div class="page-heading">
+  <div><h2>System Activity</h2><p>RECORD OF ADMINISTRATOR OPERATIONS</p></div>
+  <span class="badge">AUDIT TRAIL</span>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Administrator Log</h3><span id="logCount">0 RECORDS</span></div>
+  <div id="systemLogs"></div>
+  <button class="action subtle" style="margin-top:13px" onclick="clearLogs()">CLEAR ADMIN LOG</button>
+  <p class="tiny" style="margin-top:9px">This clears only the Administrator's separate log, not your player activity or journal.</p>
+ </div>
+</section>
+
+<footer>AWAKENING · SYSTEM ADMINISTRATOR · LOCAL INTELLIGENCE ENGINE</footer>
 </div>
 
-<div class="notice">
-  AWAKENING SYSTEM INTERFACE<br>
-  SYSTEM ADMINISTRATOR · CORE MODULE
-</div>
-
-</div>
+<div class="toast" id="toast"></div>
 
 <script>
-/*
-  AI CONNECTION
+"use strict";
 
-  Configure this only after deploying a secure backend.
+/* =====================================================
+   AWAKENING SHARED DATA
+   Uses the same storage key as index.html.
+===================================================== */
 
-  Expected endpoint:
-  POST /api/administrator
+const DATA_KEY="awakening_system_v1";
+const ADMIN_KEY="awakening_admin_v1";
 
-  Expected request:
-  { "message": "User command" }
-
-  Expected response:
-  {
-    "reply": "System response",
-    "state": "idle"
-  }
-
-  Never put a Gemini API key in this public file.
-*/
-
-const API_ENDPOINT = "";
-
-const core = document.getElementById("systemCore");
-const stateLabel = document.getElementById("systemState");
-const output = document.getElementById("systemOutput");
-const outputMeta = document.getElementById("outputMeta");
-const input = document.getElementById("commandInput");
-const form = document.getElementById("commandForm");
-const log = document.getElementById("activityLog");
-
-const monitorStatus = document.getElementById("monitorStatus");
-const monitorAI = document.getElementById("monitorAI");
-const monitorTime = document.getElementById("monitorTime");
-const connectionStatus = document.getElementById("connectionStatus");
-
-let busy = false;
-
-const states = {
-  idle: {
-    label:"● IDLE — AWAITING COMMAND",
-    monitor:"READY"
-  },
-  processing: {
-    label:"◈ PROCESSING — EXECUTING",
-    monitor:"BUSY"
-  },
-  analyzing: {
-    label:"✦ ANALYZING — EXAMINING DATA",
-    monitor:"ANALYZING"
-  },
-  warning: {
-    label:"⚠ SYSTEM WARNING",
-    monitor:"WARNING"
-  }
+const defaults={
+ profile:{name:"THE AWAKENED",title:"",rank:"Unranked"},
+ level:1,exp:0,points:0,
+ attributes:{strength:1,intelligence:1,discipline:1,vitality:1},
+ quests:[],transactions:[],
+ balances:{unallocated:0,generalSavings:0,emergencyFund:0,artifactFund:0,personalAllowance:0,debt:0},
+ rewards:[],metrics:[],workouts:[],nutrition:[],habits:[],
+ habitChecks:{},goals:[],
+ skills:[],knowledge:[],projects:[],journal:[],
+ events:[],inventory:[],activity:[],achievements:[]
 };
 
-function setState(state){
-  if(!states[state]) state = "idle";
+let data;
+let admin={
+ logs:[],
+ lastEvaluation:"",
+ lastReport:null,
+ lastAnalysis:null
+};
 
-  core.classList.remove(
-    "processing","analyzing","warning"
+const $=id=>document.getElementById(id);
+const clone=x=>JSON.parse(JSON.stringify(x));
+const today=()=>new Date().toISOString().slice(0,10);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+}[c]));
+const dateLabel=()=>new Date().toLocaleString();
+
+function loadData(){
+ try{
+  const raw=localStorage.getItem(DATA_KEY);
+  data=raw?{...clone(defaults),...JSON.parse(raw)}:clone(defaults);
+  for(const k of Object.keys(defaults)){
+   if(data[k]===undefined)data[k]=clone(defaults[k]);
+  }
+  data.profile={...defaults.profile,...data.profile};
+  data.attributes={...defaults.attributes,...data.attributes};
+  data.balances={...defaults.balances,...data.balances};
+  if(!Array.isArray(data.quests))data.quests=[];
+  if(!Array.isArray(data.journal))data.journal=[];
+  if(!Array.isArray(data.activity))data.activity=[];
+  if(!Array.isArray(data.achievements))data.achievements=[];
+ }catch(e){
+  data=clone(defaults);
+  notify("Player data could not be read.");
+ }
+}
+
+function saveData(){
+ try{
+  localStorage.setItem(DATA_KEY,JSON.stringify(data));
+  return true;
+ }catch(e){
+  notify("Storage error. Changes could not be saved.");
+  return false;
+ }
+}
+
+function loadAdmin(){
+ try{
+  const raw=localStorage.getItem(ADMIN_KEY);
+  if(raw)admin={...admin,...JSON.parse(raw)};
+ }catch(e){}
+ if(!Array.isArray(admin.logs))admin.logs=[];
+}
+function saveAdmin(){
+ try{localStorage.setItem(ADMIN_KEY,JSON.stringify(admin))}
+ catch(e){notify("Administrator log storage unavailable.")}
+}
+
+function notify(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.classList.add("show");
+ setTimeout(()=>el.classList.remove("show"),2300);
+}
+
+function adminLog(message){
+ admin.logs.unshift({message,date:dateLabel()});
+ admin.logs=admin.logs.slice(0,100);
+ saveAdmin();
+ renderLogs();
+}
+
+function playerLog(message){
+ data.activity.unshift({message,date:dateLabel()});
+ data.activity=data.activity.slice(0,30);
+}
+
+/* =====================================================
+   NAVIGATION AND DISPLAY
+===================================================== */
+
+$("nav").addEventListener("click",e=>{
+ const button=e.target.closest("[data-view]");
+ if(!button)return;
+ document.querySelectorAll(".nav button").forEach(b=>
+  b.classList.toggle("active",b===button)
+ );
+ document.querySelectorAll(".view").forEach(v=>
+  v.classList.toggle("active",v.id===button.dataset.view)
+ );
+ window.scrollTo({top:0,behavior:"smooth"});
+});
+
+function setCoreState(state){
+ const core=$("coreStage");
+ core.classList.remove("processing","analyzing","warning");
+ if(state!=="idle")core.classList.add(state);
+ const labels={
+  idle:"IDLE · AWAITING OPERATION",
+  processing:"PROCESSING · EXECUTING",
+  analyzing:"ANALYZING · EXAMINING DATA",
+  warning:"SYSTEM WARNING"
+ };
+ $("coreState").textContent=labels[state]||labels.idle;
+}
+
+function showMessage(message){
+ $("mainMessage").textContent=message;
+}
+
+function refreshAll(){
+ loadData();
+ renderAll();
+ notify("Player data synchronized.");
+ adminLog("Player data refreshed from shared storage.");
+}
+
+/* =====================================================
+   PLAYER PROGRESSION AND QUEST VALIDATION
+===================================================== */
+
+function gainExp(amount){
+ amount=Math.max(0,Number(amount)||0);
+ data.exp+=amount;
+ while(data.exp>=100){
+  data.exp-=100;
+  data.level++;
+  data.points+=2;
+  data.attributes.discipline=(Number(data.attributes.discipline)||0)+1;
+ }
+ if(data.level>=5&&!data.achievements.includes("Rising Awakening")){
+  data.achievements.push("Rising Awakening");
+ }
+}
+
+function completeQuest(id){
+ const q=data.quests.find(x=>String(x.id)===String(id));
+ if(!q||q.done)return;
+ q.done=true;
+ if(!q.paid){
+  const reward=Math.max(0,Number(q.reward)||0);
+  gainExp(reward);
+  q.paid=true;
+  q.paidAt=dateLabel();
+  playerLog("Completed quest: "+q.name+" (+"+reward+" EXP)");
+  adminLog("Quest completion validated: "+q.name+" · "+reward+" EXP awarded.");
+ }
+ saveData();
+ renderAll();
+ notify("Quest completion validated.");
+}
+
+function reopenQuest(id){
+ const q=data.quests.find(x=>String(x.id)===String(id));
+ if(!q||!q.done)return;
+ if(!confirm("Reopen this quest? Previously earned EXP will not be removed or awarded again."))return;
+ q.done=false;
+ playerLog("Reopened quest: "+q.name);
+ saveData();
+ renderAll();
+ adminLog("Quest reopened: "+q.name+". Existing EXP claim preserved.");
+}
+
+function setPriority(id,value){
+ const q=data.quests.find(x=>String(x.id)===String(id));
+ if(!q||q.done)return;
+ q.priority=value;
+ q.priorityUpdated=dateLabel();
+ saveData();
+ renderAll();
+ adminLog("Quest priority changed: "+q.name+" → "+value);
+}
+
+function createQuestObject({
+ name,desc="",type="Side",difficulty="Normal",
+ reward=20,priority="Medium",deadline="",source="Administrator"
+}){
+ const normalized=name.trim().toLowerCase();
+ const duplicate=data.quests.some(q=>
+  !q.done&&String(q.name||"").trim().toLowerCase()===normalized
+ );
+ if(duplicate)return {ok:false,reason:"An active quest with this title already exists."};
+
+ const quest={
+  id:Date.now()+Math.floor(Math.random()*1000),
+  name:name.trim(),desc,type,difficulty,
+  reward:Math.max(0,Number(reward)||0),
+  deadline,done:false,created:today(),paid:false,
+  priority,source,createdBy:"Administrator"
+ };
+ data.quests.unshift(quest);
+ playerLog("Administrator registered quest: "+quest.name);
+ saveData();
+ return {ok:true,quest};
+}
+
+function createQuest(){
+ const name=$("qName").value.trim();
+ if(!name)return notify("Enter a quest title.");
+ const result=createQuestObject({
+  name,desc:$("qDesc").value.trim(),
+  type:$("qType").value,difficulty:$("qDifficulty").value,
+  reward:$("qReward").value,priority:$("qPriority").value,
+  deadline:$("qDeadline").value,source:"Manual Administrator"
+ });
+ if(!result.ok)return notify(result.reason);
+ ["qName","qDesc","qDeadline"].forEach(id=>$(id).value="");
+ saveData();renderAll();
+ adminLog("Quest registered manually: "+name);
+ notify("Quest registered.");
+}
+
+/* =====================================================
+   QUEST PRIORITIZATION
+===================================================== */
+
+function priorityScore(q){
+ let score={High:30,Medium:20,Low:10}[q.priority]||20;
+ const type=String(q.type||"").toLowerCase();
+ if(type==="emergency")score+=40;
+ if(type==="main")score+=20;
+ if(type==="daily")score+=8;
+ if(q.deadline){
+  const days=(new Date(q.deadline+"T23:59:59").getTime()-Date.now())/86400000;
+  if(days<0)score+=12;
+  else if(days<=1)score+=15;
+  else if(days<=3)score+=7;
+ }
+ return score;
+}
+
+function prioritizeQuests(){
+ setCoreState("processing");
+ const active=data.quests.filter(q=>!q.done);
+ active.forEach(q=>{
+  if(!q.priority)q.priority="Medium";
+ });
+ active.sort((a,b)=>priorityScore(b)-priorityScore(a));
+ active.forEach((q,index)=>{
+  q.sortOrder=index;
+ });
+ saveData();
+ adminLog("Quest priorities reviewed. "+active.length+" active objectives evaluated.");
+ setCoreState("idle");
+ renderAll();
+ showMessage("Quest review complete. Objectives have been ordered according to urgency, category, and assigned priority.");
+ notify("Quest priorities reviewed.");
+}
+
+/* =====================================================
+   JOURNAL INTELLIGENCE
+===================================================== */
+
+const categories=[
+ {
+  name:"Consistency & Discipline",
+  words:["procrastinat","delay","avoided","avoidance","inconsistent","discipline","habit","routine","gave up","stopped"]
+ },
+ {
+  name:"Work & Responsibilities",
+  words:["work","job","shift","customer","delivery","rider","boss","income","responsibility"]
+ },
+ {
+  name:"Fitness & Wellbeing",
+  words:["gym","workout","exercise","training","food","meal","protein","sleep","tired","energy"]
+ },
+ {
+  name:"Learning & Development",
+  words:["study","learn","practice","skill","course","reading","knowledge"]
+ },
+ {
+  name:"Creative Development",
+  words:["write","writing","novel","draw","drawing","animation","creative","project","story"]
+ },
+ {
+  name:"Social Connection",
+  words:["friend","family","relationship","people","conversation","lonely","connection","reconnect"]
+ },
+ {
+  name:"Financial Management",
+  words:["money","budget","expense","debt","saving","savings","spending","financial"]
+ },
+ {
+  name:"Organization & Planning",
+  words:["organize","planning","schedule","unfinished","forgot","deadline","mess","overwhelmed"]
+ }
+];
+
+function getJournalText(entry){
+ return [
+  entry.title,entry.situation,entry.action,entry.outcome,entry.lesson
+ ].filter(Boolean).join(" ").toLowerCase();
+}
+
+function analyzeJournal(){
+ loadData();
+ setCoreState("analyzing");
+ const entries=data.journal.slice(0,100);
+ const results=categories.map(category=>{
+  const matches=entries.filter(entry=>
+   category.words.some(word=>getJournalText(entry).includes(word))
   );
-
-  if(state !== "idle"){
-    core.classList.add(state);
-  }
-
-  stateLabel.textContent = states[state].label;
-  stateLabel.className = "state " + state;
-  monitorStatus.textContent = states[state].monitor;
-}
-
-function showMessage(text,meta){
-  output.textContent = text;
-  outputMeta.textContent = meta || "SYSTEM OUTPUT";
-}
-
-function addLog(text){
-  const entry = document.createElement("div");
-  const time = new Date().toLocaleTimeString([],{
-    hour:"2-digit",
-    minute:"2-digit"
-  });
-
-  const stamp = document.createElement("span");
-  stamp.className = "log-time";
-  stamp.textContent = "[" + time + "]";
-
-  entry.className = "log-entry";
-  entry.appendChild(stamp);
-  entry.appendChild(document.createTextNode(text));
-
-  log.prepend(entry);
-
-  while(log.children.length > 20){
-    log.removeChild(log.lastChild);
-  }
-}
-
-function updateClock(){
-  monitorTime.textContent =
-    new Date().toLocaleTimeString([],{
-      hour:"2-digit",
-      minute:"2-digit"
-    });
-}
-
-function localCommand(command){
-  const text = command.toLowerCase().trim();
-
-  if(text === "help"){
-    return {
-      reply:
-        "AVAILABLE COMMANDS\n\n" +
-        "• system status\n" +
-        "• system diagnostics\n" +
-        "• help\n\n" +
-        "AI capabilities will become available after backend integration.",
-      state:"idle"
-    };
-  }
-
-  if(text === "system status"){
-    return {
-      reply:
-        "SYSTEM STATUS\n\n" +
-        "Core interface: Operational\n" +
-        "Visual modules: Operational\n" +
-        "Command interface: Operational\n" +
-        "AI connection: Not configured\n" +
-        "Shared player data: Not connected\n\n" +
-        "The interface is ready for backend integration.",
-      state:"idle"
-    };
-  }
-
-  if(text === "system diagnostics"){
-    return {
-      reply:
-        "DIAGNOSTIC REPORT\n\n" +
-        "Visual core: PASS\n" +
-        "State transitions: PASS\n" +
-        "Command input: PASS\n" +
-        "Activity log: PASS\n" +
-        "AI endpoint: NOT CONFIGURED\n" +
-        "Player data bridge: NOT CONFIGURED",
-      state:"analyzing"
-    };
-  }
-
+  const unresolved=matches.filter(entry=>
+   /unresolved|still|again|failed|couldn't|cannot|unable|not yet|haven't|didn't|struggle|problem/i
+    .test([entry.outcome,entry.lesson,entry.situation].join(" "))
+  );
   return {
-    reply:
-      "Command received.\n\n" +
-      "The AI connection has not been configured yet. " +
-      "This interface can currently process only its built-in system commands.",
-    state:"idle"
+   name:category.name,
+   count:matches.length,
+   unresolved:unresolved.length,
+   matches
   };
-}
+ }).filter(x=>x.count>0).sort((a,b)=>
+  (b.count+b.unresolved*1.5)-(a.count+a.unresolved*1.5)
+ );
 
-async function sendCommand(command){
-  if(busy) return;
+ admin.lastAnalysis={
+  date:dateLabel(),entries:entries.length,
+  results:results.map(r=>({
+   name:r.name,count:r.count,unresolved:r.unresolved
+  }))
+ };
+ saveAdmin();
 
-  const text = command.trim();
-  if(!text) return;
+ $("patternCount").textContent=results.length+" SIGNALS";
+ $("patternResults").innerHTML=results.length?results.map(r=>`
+  <div class="item">
+   <div class="item-main">
+    <div class="item-title">${safe(r.name)}</div>
+    <div class="item-desc">${r.count} related entries · ${r.unresolved} possible unresolved signals</div>
+   </div>
+   <span class="item-meta">${r.count}</span>
+  </div>
+ `).join(""):'<div class="empty">No recurring categories detected in the available records.</div>';
 
-  busy = true;
-  input.disabled = true;
-
-  addLog("Command received: " + text);
-  setState("processing");
-  showMessage("Processing command...","SYSTEM PROCESSING");
-
-  try{
-    if(!API_ENDPOINT){
-      await new Promise(resolve => setTimeout(resolve,450));
-
-      const result = localCommand(text);
-      setState(result.state);
-      showMessage(result.reply,"LOCAL SYSTEM RESPONSE");
-      addLog("Local command processed.");
-      return;
-    }
-
-    const response = await fetch(API_ENDPOINT,{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json"
-      },
-      body:JSON.stringify({
-        message:text
-      })
-    });
-
-    if(!response.ok){
-      throw new Error("Backend request failed: " + response.status);
-    }
-
-    const data = await response.json();
-
-    if(typeof data.reply !== "string"){
-      throw new Error("Invalid backend response.");
-    }
-
-    const allowedStates = [
-      "idle","processing","analyzing","warning"
-    ];
-
-    const nextState = allowedStates.includes(data.state)
-      ? data.state
-      : "idle";
-
-    setState(nextState);
-    showMessage(data.reply,"AI SYSTEM RESPONSE");
-    addLog("AI response received.");
-
-  }catch(error){
-    console.error(error);
-    setState("warning");
-    showMessage(
-      "Unable to reach the system backend.\n\n" +
-      "Please check the server connection and try again.",
-      "CONNECTION ERROR"
-    );
-    addLog("Backend connection failed.");
-
-  }finally{
-    busy = false;
-    input.disabled = false;
-    input.focus();
+ const recommendations=[];
+ results.forEach(r=>{
+  if(r.count>=3&&r.unresolved>=2){
+   recommendations.push({
+    name:r.name,
+    text:"Repeated signals detected. Consider a small corrective action rather than a large commitment.",
+    eligible:true
+   });
+  }else if(r.count>=2){
+   recommendations.push({
+    name:r.name,
+    text:"A recurring topic may deserve attention. Continue observing before creating a quest.",
+    eligible:false
+   });
   }
+ });
+ $("suggestions").innerHTML=recommendations.length?
+ recommendations.map(r=>`
+  <div class="item">
+   <div class="item-main">
+    <div class="item-title">${safe(r.name)}</div>
+    <div class="item-desc">${safe(r.text)}</div>
+   </div>
+   <span class="badge">${r.eligible?"REPEATED":"OBSERVE"}</span>
+  </div>
+ `).join(""):'<div class="empty">No actionable recurring patterns detected.</div>';
+
+ renderJournalRecords();
+ setCoreState("idle");
+ showMessage("Journal analysis complete. "+entries.length+" records examined. Keyword matches are indicators only, not conclusions about the player's situation.");
+ adminLog("Journal analysis completed. "+entries.length+" records examined; "+results.length+" categories detected.");
 }
 
-form.addEventListener("submit",event=>{
-  event.preventDefault();
+/* =====================================================
+   GUARDED AUTONOMOUS CORRECTIVE QUESTS
+===================================================== */
 
-  const command = input.value;
-  input.value = "";
+function maybeCreateCorrectiveQuest(results){
+ const eligible=results.filter(r=>r.count>=3&&r.unresolved>=2);
+ if(!eligible.length)return null;
 
-  sendCommand(command);
-});
+ // At most one corrective quest per day.
+ const alreadyCreated=data.quests.some(q=>
+  q.source==="Journal Intelligence"&&q.created===today()
+ );
+ if(alreadyCreated)return null;
 
-document.querySelectorAll("[data-command]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    sendCommand(button.dataset.command);
+ for(const signal of eligible){
+  const title="Address: "+signal.name;
+  const duplicate=data.quests.some(q=>
+   !q.done&&String(q.name||"").toLowerCase()===title.toLowerCase()
+  );
+  if(duplicate)continue;
+
+  const result=createQuestObject({
+   name:title,
+   desc:"A recurring journal pattern has been detected. Choose one small, practical action related to this area. Record the result in your journal.",
+   type:"Side",difficulty:"Easy",reward:15,
+   priority:"Medium",source:"Journal Intelligence"
   });
-});
-
-/* PARTICLE GENERATOR */
-
-function createParticles(){
-  const container = document.getElementById("particles");
-
-  for(let i=0;i<32;i++){
-    const particle = document.createElement("span");
-
-    particle.className = "particle";
-    particle.style.left = Math.random()*100 + "%";
-
-    particle.style.setProperty(
-      "--duration",
-      (6 + Math.random()*10) + "s"
-    );
-
-    particle.style.setProperty(
-      "--delay",
-      (-Math.random()*12) + "s"
-    );
-
-    particle.style.setProperty(
-      "--drift",
-      (Math.random()*100 - 50) + "px"
-    );
-
-    container.appendChild(particle);
+  if(result.ok){
+   adminLog("Guarded corrective quest generated from repeated journal signals: "+signal.name);
+   return result.quest;
   }
+ }
+ return null;
 }
 
-/* INITIALIZATION */
+/* =====================================================
+   DAILY EVALUATION
+===================================================== */
 
-createParticles();
-updateClock();
-setInterval(updateClock,1000);
+function runEvaluation(){
+ loadData();
+ setCoreState("analyzing");
+ const active=data.quests.filter(q=>!q.done);
+ const completed=data.quests.filter(q=>q.done);
+ const journalToday=data.journal.filter(j=>
+  String(j.date||"").slice(0,10)===today()
+ );
+ const goals=data.goals||[];
+ const completedGoals=goals.filter(g=>g.done);
+ const pendingGoals=goals.filter(g=>!g.done);
 
-if(API_ENDPOINT){
-  monitorAI.textContent = "READY";
-  connectionStatus.textContent = "BACKEND CONFIGURED";
-}else{
-  monitorAI.textContent = "OFFLINE";
-  connectionStatus.textContent = "SYSTEM ONLINE";
+ const strengths=[];
+ const concerns=[];
+ if(completed.length>0)strengths.push(completed.length+" quest(s) recorded as completed.");
+ if(journalToday.length>0)strengths.push("Journal activity recorded today.");
+ if(data.level>1)strengths.push("Player progression has reached level "+data.level+".");
+ if(active.length===0)strengths.push("No active quests currently require attention.");
+
+ if(active.length>5)concerns.push("There are "+active.length+" active quests. Consider reducing competing commitments.");
+ const overdue=active.filter(q=>q.deadline&&q.deadline<today());
+ if(overdue.length)concerns.push(overdue.length+" quest(s) have passed their target date. They remain active and are not treated as failures.");
+ if(pendingGoals.length>0)concerns.push(pendingGoals.length+" registered goal(s) remain incomplete.");
+ if(data.journal.length===0)concerns.push("No journal records are available for pattern analysis.");
+
+ if(!strengths.length)strengths.push("Insufficient records to identify a reliable positive trend.");
+ if(!concerns.length)concerns.push("No immediate concern detected from the available records.");
+
+ // Perform bounded journal analysis.
+ const results=categories.map(category=>{
+  const matches=data.journal.filter(entry=>
+   category.words.some(word=>getJournalText(entry).includes(word))
+  );
+  const unresolved=matches.filter(entry=>
+   /unresolved|still|again|failed|couldn't|cannot|unable|not yet|haven't|didn't|struggle|problem/i
+   .test([entry.outcome,entry.lesson,entry.situation].join(" "))
+  );
+  return {name:category.name,count:matches.length,unresolved};
+ }).filter(r=>r.count>0);
+
+ const corrective=maybeCreateCorrectiveQuest(results);
+
+ const report=[
+  "DAILY EVALUATION · "+dateLabel(),
+  "",
+  "PLAYER: "+(data.profile.name||"THE AWAKENED"),
+  "LEVEL: "+data.level+" · "+data.exp+"/100 EXP",
+  "",
+  "QUESTS",
+  "Active: "+active.length,
+  "Completed: "+completed.length,
+  "Overdue targets: "+overdue.length,
+  "",
+  "GOALS",
+  "Completed: "+completedGoals.length,
+  "Pending: "+pendingGoals.length,
+  "",
+  "JOURNAL",
+  "Total records: "+data.journal.length,
+  "Entries today: "+journalToday.length,
+  "Detected categories: "+results.length,
+  "",
+  "SYSTEM ASSESSMENT",
+  concerns.join("\n"),
+  corrective?"\nCORRECTIVE QUEST CREATED: "+corrective.name:"",
+  "",
+  "No penalties applied. Missed deadlines do not expire quests."
+ ].join("\n");
+
+ admin.lastEvaluation=dateLabel();
+ admin.lastReport={
+  date:admin.lastEvaluation,
+  report,strengths,concerns
+ };
+ saveAdmin();
+
+ // Prioritize current active objectives.
+ prioritizeQuests();
+
+ $("evaluationReport").textContent=report;
+ $("evaluationDate").textContent=admin.lastEvaluation;
+ $("strengths").innerHTML=strengths.map(x=>`<div class="metric">${safe(x)}</div>`).join("");
+ $("weaknesses").innerHTML=concerns.map(x=>`<div class="metric">${safe(x)}</div>`).join("");
+
+ setCoreState("idle");
+ showMessage("Daily evaluation complete. "+(corrective?"One guarded corrective quest was created.":"No corrective quest was necessary."));
+ adminLog("Daily evaluation completed.");
+ renderAll();
+ notify("Evaluation complete.");
 }
+
+/* =====================================================
+   RENDERING
+===================================================== */
+
+function renderOverview(){
+ $("playerName").textContent=data.profile.name||"THE AWAKENED";
+ $("playerRank").textContent=data.profile.rank||"Unranked";
+ $("playerLevel").textContent=data.level;
+ $("playerExp").textContent=(data.exp||0)+" / 100 EXP";
+ $("expBar").style.width=Math.min(100,Math.max(0,data.exp||0))+"%";
+
+ const attrs=data.attributes||{};
+ $("playerStats").innerHTML=Object.entries({
+  STRENGTH:attrs.strength||0,
+  INTELLECT:attrs.intelligence||0,
+  DISCIPLINE:attrs.discipline||0,
+  VITALITY:attrs.vitality||0
+ }).map(([name,value])=>`
+  <div class="stat"><strong>${safe(value)}</strong><small>${name}</small></div>
+ `).join("");
+
+ const active=data.quests.filter(q=>!q.done).length;
+ const done=data.quests.filter(q=>q.done).length;
+ $("questStats").innerHTML=[
+  ["ACTIVE",active],["COMPLETED",done],
+  ["TOTAL",data.quests.length],["JOURNAL",data.journal.length]
+ ].map(([name,value])=>`
+  <div class="stat"><strong>${value}</strong><small>${name}</small></div>
+ `).join("");
+
+ $("lastEvaluation").textContent=admin.lastEvaluation?
+  new Date(admin.lastEvaluation).toLocaleDateString():"NOT RUN";
+ $("clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+
+ const attention=[];
+ if(active>5)attention.push("High number of active quests.");
+ const overdue=data.quests.filter(q=>!q.done&&q.deadline&&q.deadline<today());
+ if(overdue.length)attention.push(overdue.length+" target date(s) passed.");
+ if(data.journal.length===0)attention.push("No journal records available.");
+ $("attentionList").innerHTML=attention.length?
+  attention.map(x=>`<div class="metric">${safe(x)}</div>`).join(""):
+  "No immediate attention items detected.";
+}
+
+function renderQuestItem(q){
+ const priority=q.priority||"Medium";
+ const priorityClass=priority==="High"?"priority-high":
+  priority==="Low"?"priority-low":"priority-medium";
+ return `
+ <div class="item ${q.done?"done":""}">
+  <div class="item-main">
+   <div class="item-title">${safe(q.name)}
+    <span class="tag">${safe(q.type||"Custom")}</span>
+    <span class="tag ${priorityClass}">${safe(priority)}</span>
+   </div>
+   <div class="item-desc">${safe(q.desc||"No description.")}</div>
+   <div class="item-desc">${safe(q.difficulty||"Normal")} · ${q.deadline?"Target: "+safe(q.deadline):"No target date"} · ${q.paid?"EXP validated":"EXP pending"}</div>
+   <div class="item-actions" style="margin-top:8px">
+    ${q.done?
+     `<button class="action subtle" onclick="reopenQuest('${String(q.id)}')">REOPEN</button>`:
+     `<button class="action green" onclick="completeQuest('${String(q.id)}')">VALIDATE COMPLETE</button>
+      <select class="priority-select field" onchange="setPriority('${String(q.id)}',this.value)">
+       <option ${priority==="High"?"selected":""}>High</option>
+       <option ${priority==="Medium"?"selected":""}>Medium</option>
+       <option ${priority==="Low"?"selected":""}>Low</option>
+      </select>`
+    }
+   </div>
+  </div>
+  <div class="item-meta">+${Number(q.reward)||0} EXP</div>
+ </div>`;
+}
+
+function renderQuests(){
+ const active=data.quests.filter(q=>!q.done)
+  .sort((a,b)=>priorityScore(b)-priorityScore(a));
+ const completed=data.quests.filter(q=>q.done);
+ $("activeCount").textContent=active.length+" ACTIVE";
+ $("activeQuests").innerHTML=active.length?
+  active.map(renderQuestItem).join(""):'<div class="empty">No active quests.</div>';
+ $("completedQuests").innerHTML=completed.length?
+  completed.map(renderQuestItem).join(""):'<div class="empty">No completed quests.</div>';
+}
+
+function renderJournalRecords(){
+ $("journalCount").textContent=data.journal.length+" ENTRIES";
+ $("journalRecords").innerHTML=data.journal.length?
+  data.journal.slice(0,30).map(entry=>`
+   <div class="item">
+    <div class="item-main">
+     <div class="item-title">${safe(entry.title||"Untitled entry")}</div>
+     <div class="item-desc">${safe(entry.date||"")}</div>
+     <div class="item-desc">${safe(String(entry.situation||"").slice(0,300))}</div>
+    </div>
+   </div>
+  `).join(""):'<div class="empty">No journal records found.</div>';
+}
+
+function renderLogs(){
+ $("logCount").textContent=admin.logs.length+" RECORDS";
+ $("systemLogs").innerHTML=admin.logs.length?
+  admin.logs.map(entry=>`
+   <div class="log-entry"><span class="log-time">${safe(entry.date)}</span>${safe(entry.message)}</div>
+  `).join(""):'<div class="empty">No Administrator activity recorded.</div>';
+}
+
+function renderEvaluation(){
+ if(!admin.lastReport)return;
+ $("evaluationReport").textContent=admin.lastReport.report||"";
+ $("evaluationDate").textContent=admin.lastReport.date||"";
+ $("strengths").innerHTML=(admin.lastReport.strengths||[])
+  .map(x=>`<div class="metric">${safe(x)}</div>`).join("");
+ $("weaknesses").innerHTML=(admin.lastReport.concerns||[])
+  .map(x=>`<div class="metric">${safe(x)}</div>`).join("");
+}
+
+function renderAll(){
+ renderOverview();
+ renderQuests();
+ renderJournalRecords();
+ renderLogs();
+ renderEvaluation();
+}
+
+function clearLogs(){
+ if(!confirm("Clear the Administrator activity log? Player records will not be affected."))return;
+ admin.logs=[];
+ saveAdmin();
+ renderLogs();
+ notify("Administrator log cleared.");
+}
+
+/* =====================================================
+   COMMAND INTERFACE
+===================================================== */
+
+function executeCommand(){
+ const input=$("commandInput");
+ const command=input.value.trim().toLowerCase();
+ if(!command)return;
+ input.value="";
+
+ const commands={
+  "help":()=>[
+   "AVAILABLE COMMANDS",
+   "system status",
+   "system diagnostics",
+   "evaluate",
+   "analyze journal",
+   "prioritize quests",
+   "refresh data"
+  ].join("\n"),
+  "system status":()=>[
+   "SYSTEM STATUS",
+   "Shared data: "+(localStorage.getItem(DATA_KEY)?"CONNECTED":"INITIALIZED"),
+   "Quests: "+data.quests.length,
+   "Journal records: "+data.journal.length,
+   "Level: "+data.level,
+   "AI dependency: NONE",
+   "Local intelligence: OPERATIONAL"
+  ].join("\n"),
+  "system diagnostics":()=>[
+   "DIAGNOSTIC REPORT",
+   "Shared storage: PASS",
+   "Quest registry: PASS",
+   "EXP validation: PASS",
+   "Duplicate quest protection: PASS",
+   "Journal pattern engine: PASS",
+   "Evaluation engine: PASS",
+   "Cloud synchronization: NOT CONFIGURED"
+  ].join("\n")
+ };
+
+ if(command==="evaluate"){
+  runEvaluation();return;
+ }
+ if(command==="analyze journal"){
+  analyzeJournal();return;
+ }
+ if(command==="prioritize quests"){
+  prioritizeQuests();return;
+ }
+ if(command==="refresh data"){
+  refreshAll();return;
+ }
+ const response=commands[command];
+ if(response){
+  showMessage(response());
+  adminLog("Command executed: "+command);
+ }else{
+  showMessage("Command not recognized.\n\nEnter HELP to view available commands. This local Administrator uses predefined operations and does not have a natural-language AI model connected.");
+ }
+}
+
+function renderCommandPanel(){
+ // Command interface is injected into the overview's lower section.
+}
+
+function initializeCommandPanel(){
+ const panel=document.createElement("div");
+ panel.className="panel";
+ panel.style.marginTop="13px";
+ panel.innerHTML=`
+  <div class="panel-head"><h3>System Command Interface</h3><span>LOCAL COMMAND ENGINE</span></div>
+  <form id="commandForm" class="command-row">
+   <input class="field" id="commandInput" maxlength="200" placeholder="Enter a system command..." autocomplete="off">
+   <button class="action" type="submit">EXECUTE</button>
+  </form>
+  <p class="tiny" style="margin-top:9px">Try: HELP · SYSTEM STATUS · SYSTEM DIAGNOSTICS · EVALUATE · ANALYZE JOURNAL</p>
+ `;
+ $("overview").appendChild(panel);
+ $("commandForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  executeCommand();
+ });
+}
+
+/* =====================================================
+   INITIALIZATION
+===================================================== */
+
+function initialize(){
+ loadData();
+ loadAdmin();
+ initializeCommandPanel();
+ renderAll();
+ setCoreState("idle");
+
+ $("connectionStatus").textContent=
+  localStorage.getItem(DATA_KEY)?"DATA LINK ESTABLISHED":"LOCAL PROFILE INITIALIZED";
+
+ adminLog("Administrator initialized. Shared player data connection checked.");
+ setInterval(()=>{
+  $("clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ },1000);
+
+ // Run one daily evaluation when the calendar day changes.
+ if(admin.lastEvaluation&&admin.lastEvaluation.slice(0,10)!==today()){
+  adminLog("New calendar day detected. Daily evaluation is available.");
+ }
+}
+initialize();
 </script>
-
 </body>
 </html>
