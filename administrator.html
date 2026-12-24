@@ -8,809 +8,903 @@
 <title>AWAKENING | System Administrator</title>
 
 <style>
-:root {
-  --bg: #05030b;
-  --panel: #10091d;
-  --purple: #a855f7;
-  --violet: #7135c9;
-  --glow: #c084fc;
-  --text: #eee5ff;
-  --muted: #9889ac;
+:root{
+  --bg:#05030b;
+  --panel:#10091d;
+  --purple:#a855f7;
+  --violet:#7135c9;
+  --glow:#c084fc;
+  --text:#eee5ff;
+  --muted:#9889ac;
+  --line:#7043a455;
+  --green:#78c9a1;
+  --gold:#d9b66f;
+  --red:#e87991;
 }
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
   background:
-    radial-gradient(ellipse at 50% 25%, #281044 0%, transparent 48%),
-    linear-gradient(180deg, #080410, #030208);
-  color: var(--text);
-  font-family: system-ui, sans-serif;
-  overflow-x: hidden;
+    radial-gradient(ellipse at 50% 15%,#281044 0%,transparent 48%),
+    linear-gradient(180deg,#080410,#030208);
+  color:var(--text);
+  font-family:system-ui,sans-serif;
+  overflow-x:hidden;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{
+  width:100%;
+  max-width:850px;
+  margin:auto;
+  min-height:100vh;
+  padding:20px 17px 35px;
+  position:relative;
+  z-index:2;
+}
+.ambient{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+  z-index:0;
+}
+.ambient:before,.ambient:after{
+  content:"";
+  position:absolute;
+  width:380px;
+  height:380px;
+  border-radius:50%;
+  filter:blur(110px);
+  background:#7622b5;
+  opacity:.12;
+  animation:ambient 14s ease-in-out infinite alternate;
+}
+.ambient:before{top:10%;left:-260px}
+.ambient:after{
+  right:-260px;
+  bottom:-100px;
+  background:#32105b;
+  animation-delay:-7s;
+}
+@keyframes ambient{
+  to{transform:translate(100px,-70px) scale(1.2)}
 }
 
-.app {
-  width: 100%;
-  max-width: 520px;
-  margin: auto;
-  min-height: 100vh;
-  padding: 20px 16px 30px;
+/* HEADER */
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:16px;
+}
+.logo{
+  font-size:19px;
+  font-weight:900;
+  letter-spacing:4px;
+  color:#e6c8ff;
+}
+.status{
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--green);
+}
+.status:before{
+  content:"● ";
+  text-shadow:0 0 10px var(--green);
+}
+.subtitle{
+  text-align:center;
+  margin-top:25px;
+  font-size:9px;
+  letter-spacing:4px;
+  color:var(--muted);
+}
+h1{
+  text-align:center;
+  font:400 27px Georgia,serif;
+  letter-spacing:2px;
+  margin:9px 0 0;
+  color:#e9d5ff;
 }
 
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #7043a455;
-  padding-bottom: 15px;
-}
+/* SYSTEM CORE */
 
-.logo {
-  font-size: 19px;
-  font-weight: 900;
-  letter-spacing: 4px;
-  color: #e6c8ff;
-}
-
-.status {
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: #c084fc;
-}
-
-.status::before {
-  content: "● ";
-  color: #bd8cff;
-}
-
-.subtitle {
-  text-align: center;
-  margin-top: 22px;
-  font-size: 10px;
-  letter-spacing: 4px;
-  color: var(--muted);
-}
-
-h1 {
-  text-align: center;
-  font-family: Georgia, serif;
-  font-size: 27px;
-  font-weight: 400;
-  letter-spacing: 2px;
-  margin: 7px 0 0;
-  color: #e9d5ff;
-}
-
-/* CHARACTER CHAMBER */
-
-.chamber {
-  position: relative;
-  height: 430px;
-  margin-top: 15px;
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: 24px;
+.core{
+  height:310px;
+  margin:25px 0 18px;
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  border:1px solid #9b5de755;
+  border-radius:20px;
   background:
-    radial-gradient(ellipse at center, #35145a 0%, #140b25 42%, #07040e 78%);
-  border: 1px solid #9b5de755;
+    radial-gradient(ellipse at center,#35145a 0%,#140b25 42%,#07040e 78%);
   box-shadow:
     0 0 35px #8425d522,
-    inset 0 0 40px #8b35d322;
-  transition: box-shadow .7s, border-color .7s;
+    inset 0 0 45px #8b35d322;
+  transition:.6s;
 }
-
-.chamber::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    #08041022,
-    transparent 30%,
-    transparent 70%,
-    #05020bb5
+.core:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(
+    180deg,#08041033,transparent 35%,transparent 70%,#05020baa
   );
 }
-
-.halo {
-  position: absolute;
-  width: 280px;
-  height: 280px;
-  border-radius: 50%;
-  border: 1px solid #c084fc77;
-  top: 48%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  box-shadow:
-    0 0 20px #a855f755,
-    inset 0 0 25px #a855f733;
-  animation: halo 18s linear infinite;
-  transition: filter .6s;
+.core.processing{
+  border-color:#a855f7bb;
+  box-shadow:0 0 45px #a855f744,inset 0 0 55px #8b35d344;
+}
+.core.analyzing{
+  border-color:#c084fc;
+  box-shadow:0 0 50px #c084fc55,inset 0 0 60px #8b35d344;
+}
+.core.warning{
+  border-color:#e87991;
+  box-shadow:0 0 45px #e8799144,inset 0 0 55px #e8799122;
+}
+.core-inner{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  z-index:2;
 }
 
-.halo::before,
-.halo::after {
-  content: "";
-  position: absolute;
-  inset: 17px;
-  border: 1px dashed #bd8cff66;
-  border-radius: 50%;
+/* GEOMETRIC CORE */
+
+.geometry{
+  position:relative;
+  width:190px;
+  height:190px;
+  display:grid;
+  place-items:center;
+  transition:.5s;
+}
+.ring{
+  position:absolute;
+  border-radius:50%;
+  border:1px solid #c084fc66;
+  box-shadow:0 0 18px #a855f733;
+}
+.ring.one{
+  inset:0;
+  animation:rotate 22s linear infinite;
+}
+.ring.two{
+  inset:19px;
+  border-style:dashed;
+  animation:rotate 15s linear infinite reverse;
+}
+.ring.three{
+  inset:43px;
+  border-color:#e9d5ff88;
+  animation:rotate 10s linear infinite;
+}
+.ring.one:before,.ring.two:before{
+  content:"";
+  position:absolute;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#e9d5ff;
+  box-shadow:0 0 15px #c084fc;
+  top:50%;
+  left:-5px;
+}
+.core-symbol{
+  width:52px;
+  height:52px;
+  border:1px solid #e9d5ff;
+  transform:rotate(45deg);
+  display:grid;
+  place-items:center;
+  box-shadow:0 0 25px #a855f755,inset 0 0 20px #a855f733;
+  animation:corePulse 4s ease-in-out infinite;
+}
+.core-symbol span{
+  transform:rotate(-45deg);
+  color:#f0dfff;
+  font-size:25px;
+}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@keyframes corePulse{
+  50%{box-shadow:0 0 45px #c084fc99,inset 0 0 30px #a855f766}
+}
+.processing .geometry{transform:scale(1.05)}
+.processing .ring.one{animation-duration:5s}
+.processing .ring.two{animation-duration:4s}
+.analyzing .ring.one{animation-duration:3s}
+.analyzing .ring.two{animation-duration:2s}
+.warning .core-symbol{
+  border-color:var(--red);
+  box-shadow:0 0 40px #e87991aa;
 }
 
-.halo::after {
-  inset: 38px;
-  border-style: solid;
-  border-color: #9d4edd55;
-  animation: halo 12s linear infinite reverse;
+/* SHADOWS AND SMOKE */
+
+.smoke{
+  position:absolute;
+  width:230px;
+  height:260px;
+  bottom:-100px;
+  border-radius:50%;
+  filter:blur(35px);
+  opacity:.5;
+  background:radial-gradient(ellipse,#a855f755,#6b21a822 45%,transparent 72%);
+  animation:smoke 9s ease-in-out infinite alternate;
+}
+.smoke.left{left:-100px}
+.smoke.right{right:-100px;animation-delay:-4s}
+@keyframes smoke{
+  from{transform:translate(0,20px) scale(.8)}
+  to{transform:translate(25px,-45px) scale(1.2)}
+}
+.shadow{
+  position:absolute;
+  bottom:-40px;
+  width:150px;
+  height:180px;
+  opacity:.75;
+  filter:blur(5px);
+  background:radial-gradient(ellipse at bottom,#030208 5%,transparent 72%);
+}
+.shadow.left{
+  left:-45px;
+  animation:shadowMove 7s ease-in-out infinite alternate;
+}
+.shadow.right{
+  right:-45px;
+  transform:scaleX(-1);
+  animation:shadowMove 9s ease-in-out infinite alternate-reverse;
+}
+.shadow:before,.shadow:after{
+  content:"";
+  position:absolute;
+  bottom:30px;
+  left:35px;
+  width:50px;
+  height:160px;
+  border-left:9px solid #08050e;
+  border-radius:50%;
+  filter:drop-shadow(0 0 10px #a855f744);
+  transform:rotate(20deg);
+}
+.shadow:after{
+  left:75px;
+  height:120px;
+  border-left-width:5px;
+  transform:rotate(-20deg);
+}
+@keyframes shadowMove{
+  from{translate:0 15px}
+  to{translate:15px -45px}
 }
 
-@keyframes halo {
-  to { rotate: 360deg; }
+/* SCANNING EFFECT */
+
+.scan{
+  position:absolute;
+  left:0;
+  right:0;
+  height:1px;
+  top:-5px;
+  z-index:3;
+  opacity:.4;
+  background:linear-gradient(90deg,transparent,#c084fc,transparent);
+  box-shadow:0 0 15px #c084fc;
+  animation:scan 7s linear infinite;
 }
-
-/* LIVING SMOKE */
-
-.smoke {
-  position: absolute;
-  width: 210px;
-  height: 260px;
-  bottom: -50px;
-  border-radius: 50%;
-  filter: blur(25px);
-  opacity: .45;
-  background:
-    radial-gradient(ellipse, #a855f755, #6b21a822 40%, transparent 72%);
-  animation: smoke 8s ease-in-out infinite alternate;
-  transition: opacity .8s, filter .8s;
-}
-
-.smoke.left { left: -65px; }
-
-.smoke.right {
-  right: -65px;
-  animation-delay: -4s;
-}
-
-@keyframes smoke {
-  0% {
-    transform: translate(0, 15px) scale(.8) rotate(-10deg);
-  }
-  50% {
-    transform: translate(20px, -15px) scale(1.15) rotate(10deg);
-  }
-  100% {
-    transform: translate(-10px, -40px) scale(.95) rotate(-5deg);
-  }
-}
-
-/* SHADOW TENDRILS */
-
-.shadow {
-  position: absolute;
-  z-index: 3;
-  width: 100px;
-  height: 190px;
-  bottom: -35px;
-  opacity: .7;
-  pointer-events: none;
-  filter: blur(3px);
-}
-
-.shadow::before,
-.shadow::after {
-  content: "";
-  position: absolute;
-  width: 45px;
-  height: 150px;
-  border-left: 8px solid #08050e;
-  border-radius: 50%;
-  filter: drop-shadow(0 0 8px #a855f744);
-}
-
-.shadow::after {
-  width: 65px;
-  height: 120px;
-  border-left-width: 4px;
-  animation: tendrilTwo 6s ease-in-out infinite alternate;
-}
-
-.shadow.left {
-  left: -12px;
-  animation: tendril 7s ease-in-out infinite alternate;
-}
-
-.shadow.right {
-  right: -12px;
-  transform: scaleX(-1);
-  animation: tendril 8s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes tendril {
-  from { transform: translateY(15px) rotate(-12deg); }
-  to { transform: translateY(-45px) rotate(18deg); }
-}
-
-@keyframes tendrilTwo {
-  from { transform: rotate(-18deg) scaleY(.8); }
-  to { transform: rotate(25deg) scaleY(1.15); }
-}
-
-/* CHARACTER */
-
-.character {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 2;
-  animation: materialize 1.8s ease-out both;
-}
-
-.character img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
-  mix-blend-mode: screen;
-  filter: drop-shadow(0 0 16px #9d4edd66);
-  animation: breathe 5s ease-in-out infinite;
-  transition: opacity .4s ease, filter .8s, transform .8s;
-  opacity: 1;
-  -webkit-mask-image: linear-gradient(
-    to bottom, black 80%, transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom, black 80%, transparent 100%
-  );
-}
-
-.character img.switching {
-  opacity: 0;
-}
-
-@keyframes materialize {
-  from { opacity: 0; transform: translateY(25px) scale(.94); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes breathe {
-  0%, 100% { transform: scale(1) translateY(0); }
-  50% { transform: scale(1.018) translateY(-3px); }
+@keyframes scan{
+  to{top:105%}
 }
 
 /* PARTICLES */
 
-.particles {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  pointer-events: none;
-  overflow: hidden;
+.particles{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+  overflow:hidden;
 }
-
-.particle {
-  position: absolute;
-  bottom: -12px;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #e9c6ff;
-  box-shadow: 0 0 8px #c084fc;
-  animation: rise var(--duration) linear infinite;
-  animation-delay: var(--delay);
-  opacity: 0;
+.particle{
+  position:absolute;
+  bottom:-10px;
+  width:3px;
+  height:3px;
+  border-radius:50%;
+  background:#e9c6ff;
+  box-shadow:0 0 8px #c084fc;
+  animation:rise var(--duration) linear infinite;
+  animation-delay:var(--delay);
+  opacity:0;
 }
-
-@keyframes rise {
-  0% {
-    transform: translate(0, 0) scale(.5);
-    opacity: 0;
-  }
-  15% { opacity: .8; }
-  80% { opacity: .5; }
-  100% {
-    transform: translate(var(--drift), -470px) scale(1.4);
-    opacity: 0;
+@keyframes rise{
+  15%{opacity:.8}
+  100%{
+    transform:translate(var(--drift),-350px);
+    opacity:0;
   }
 }
-
-.chamber-label {
-  position: absolute;
-  z-index: 6;
-  bottom: 18px;
-  left: 0;
-  width: 100%;
-  text-align: center;
-  font-size: 10px;
-  letter-spacing: 3px;
-  color: #e9d5ff;
-  text-shadow: 0 0 12px #a855f7;
+.core-label{
+  position:absolute;
+  bottom:20px;
+  left:0;
+  width:100%;
+  text-align:center;
+  z-index:5;
+  font-size:9px;
+  letter-spacing:4px;
+  color:#e9d5ff;
 }
 
-/* CHARACTER STATES */
+/* SYSTEM STATUS */
 
-.chamber.thinking {
-  border-color: #a855f7aa;
+.state{
+  text-align:center;
+  font-size:10px;
+  letter-spacing:3px;
+  color:var(--glow);
+  margin:20px 0;
+}
+.state.warning{color:var(--red)}
+.state.analyzing{color:var(--gold)}
+
+.panel{
+  background:linear-gradient(135deg,#170d27,#0c0814);
+  border:1px solid #8b5bb655;
+  border-radius:14px;
+  padding:17px;
+  margin-top:14px;
+  box-shadow:0 5px 25px #0008;
+}
+.panel-title{
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--glow);
+  margin-bottom:14px;
+}
+.output{
+  min-height:90px;
+  font:15px/1.7 Georgia,serif;
+  color:#f2eaff;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.output-meta{
+  color:var(--muted);
+  font-size:9px;
+  margin-top:12px;
 }
 
-.chamber.thinking .character img {
-  filter: brightness(.83) hue-rotate(12deg)
-          drop-shadow(0 0 24px #a855f7);
+/* SYSTEM MONITOR */
+
+.monitor{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+.monitor-item{
+  background:#a855f70b;
+  border:1px solid #a855f71c;
+  padding:12px 7px;
+  text-align:center;
+}
+.monitor-item strong{
+  display:block;
+  color:var(--glow);
+  font:20px Georgia,serif;
+}
+.monitor-item small{
+  display:block;
+  color:var(--muted);
+  font-size:8px;
+  letter-spacing:1px;
+  margin-top:5px;
 }
 
-.chamber.thinking .halo {
-  filter: brightness(1.5);
+/* COMMAND INPUT */
+
+.input-row{
+  display:flex;
+  gap:8px;
+}
+input{
+  min-width:0;
+  flex:1;
+  background:#160d22;
+  border:1px solid #7442a355;
+  border-radius:8px;
+  padding:13px;
+  color:white;
+  outline:none;
+  font-size:12px;
+}
+input:focus{border-color:#b16aff}
+button{
+  border:1px solid #8748b966;
+  background:#180e29;
+  color:#e9d5ff;
+  border-radius:8px;
+  padding:11px 13px;
+  font-size:10px;
+  letter-spacing:1px;
+  transition:.2s;
+}
+button:active{transform:scale(.97)}
+button:hover{
+  background:#54258b66;
+  border-color:#c084fc;
+}
+.send{
+  flex:0 0 72px;
+  background:#612c91;
+  border-color:#b16aff;
+}
+.commands{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:13px;
+}
+.commands button{
+  color:var(--muted);
+  font-size:9px;
+  padding:8px 10px;
 }
 
-.chamber.evaluating {
-  border-color: #c084fcaa;
-  box-shadow: 0 0 45px #a855f744, inset 0 0 55px #8b35d344;
+/* LOG */
+
+.log{
+  max-height:190px;
+  overflow-y:auto;
 }
-
-.chamber.evaluating .character img {
-  filter: brightness(1.1)
-          drop-shadow(0 0 30px #c084fc);
+.log-entry{
+  border-bottom:1px solid #a855f71b;
+  padding:10px 0;
+  font-size:10px;
+  line-height:1.6;
+  color:#d7c8e8;
 }
-
-.chamber.evaluating .halo {
-  filter: brightness(1.8);
+.log-entry:last-child{border:0}
+.log-time{color:var(--glow);margin-right:8px}
+.notice{
+  text-align:center;
+  font-size:9px;
+  color:#776b87;
+  margin-top:22px;
+  line-height:1.8;
+  letter-spacing:1px;
 }
-
-.chamber.warning {
-  border-color: #e879f9;
-  box-shadow: 0 0 45px #d946ef66, inset 0 0 55px #a21caf55;
+@media(max-width:420px){
+  .app{padding:16px 12px 30px}
+  .core{height:270px}
+  .geometry{transform:scale(.85)}
+  .monitor{gap:5px}
 }
-
-.chamber.warning .character img {
-  filter: brightness(1.2) saturate(1.4)
-          drop-shadow(0 0 35px #e879f9);
-}
-
-.chamber.warning .smoke {
-  opacity: .9;
-  filter: blur(18px) brightness(1.4);
-}
-
-.chamber.warning .halo {
-  filter: brightness(2);
-}
-
-/* DIALOGUE */
-
-.state {
-  text-align: center;
-  font-size: 11px;
-  letter-spacing: 3px;
-  color: var(--glow);
-  margin: 15px 0;
-  text-transform: uppercase;
-}
-
-.dialogue {
-  background: linear-gradient(135deg, #170d27, #0c0814);
-  border: 1px solid #8b5bb655;
-  border-radius: 15px;
-  padding: 18px;
-  min-height: 125px;
-  box-shadow: 0 5px 25px #0008;
-}
-
-.speaker {
-  color: #c084fc;
-  font-size: 10px;
-  letter-spacing: 3px;
-  margin-bottom: 10px;
-}
-
-.message {
-  font-family: Georgia, serif;
-  font-size: 16px;
-  line-height: 1.6;
-  color: #f2eaff;
-  transition: opacity .25s;
-}
-
-.message.changing {
-  opacity: 0;
-}
-
-.controls {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-button {
-  flex: 1;
-  padding: 12px 5px;
-  border: 1px solid #8748b966;
-  background: #180e29;
-  color: #e9d5ff;
-  border-radius: 10px;
-  font-size: 11px;
-  cursor: pointer;
-  transition: .25s;
-}
-
-button:active {
-  transform: scale(.96);
-  background: #54258b;
-}
-
-button.active {
-  background: #54258b66;
-  border-color: #c084fc;
-  box-shadow: 0 0 14px #a855f744;
-}
-
-/* CHAT */
-
-.chat {
-  margin-top: 20px;
-  border: 1px solid #7541a344;
-  background: #0c0715;
-  border-radius: 16px;
-  padding: 15px;
-}
-
-.chat-title {
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: #c084fc;
-  margin-bottom: 12px;
-}
-
-.input-row {
-  display: flex;
-  gap: 8px;
-}
-
-input {
-  min-width: 0;
-  flex: 1;
-  background: #160d22;
-  border: 1px solid #7442a355;
-  border-radius: 9px;
-  padding: 12px;
-  color: white;
-  outline: none;
-}
-
-input:focus {
-  border-color: #b16aff;
-}
-
-.send {
-  flex: 0 0 65px;
-  background: #612c91;
-  border-color: #b16aff;
-}
-
-.notice {
-  text-align: center;
-  font-size: 10px;
-  color: #776b87;
-  margin-top: 18px;
-  line-height: 1.6;
-}
-
-@media (max-width: 380px) {
-  .chamber { height: 360px; }
-  .controls button { font-size: 10px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
   }
 }
 </style>
 </head>
 
 <body>
+<div class="ambient"></div>
+
 <div class="app">
 
 <header>
   <div class="logo">AWAKENING</div>
-  <div class="status">SYSTEM ONLINE</div>
+  <div class="status" id="connectionStatus">SYSTEM ONLINE</div>
 </header>
 
-<div class="subtitle">THE SYSTEM • THE GUIDE</div>
+<div class="subtitle">AWAKENING CORE INTERFACE</div>
 <h1>System Administrator</h1>
 
-<div class="chamber" id="chamber">
+<!-- SYSTEM CORE -->
 
-  <div class="halo"></div>
-
+<div class="core" id="systemCore">
   <div class="smoke left"></div>
   <div class="smoke right"></div>
-
   <div class="shadow left"></div>
   <div class="shadow right"></div>
+  <div class="scan"></div>
 
-  <div class="character">
-    <img
-      id="administratorPortrait"
-      src="assets/administrator/idle/administrator-idle.png"
-      alt="System Administrator"
-    >
+  <div class="core-inner">
+    <div class="geometry">
+      <div class="ring one"></div>
+      <div class="ring two"></div>
+      <div class="ring three"></div>
+      <div class="core-symbol"><span>✦</span></div>
+    </div>
   </div>
 
   <div class="particles" id="particles"></div>
-
-  <div class="chamber-label">THE ADMINISTRATOR</div>
+  <div class="core-label">AWAKENING SYSTEM CORE</div>
 </div>
 
-<div class="state" id="state">● IDLE — AWAITING COMMAND</div>
+<div class="state" id="systemState">
+  ● IDLE — AWAITING COMMAND
+</div>
 
-<div class="dialogue">
-  <div class="speaker">SYSTEM ADMINISTRATOR</div>
-  <div class="message" id="message">
-    "Oh? You're finally here. I was beginning to wonder when you'd visit."
+<!-- SYSTEM OUTPUT -->
+
+<div class="panel">
+  <div class="panel-title">SYSTEM MESSAGE</div>
+  <div class="output" id="systemOutput">
+    AWAKENING initialized.
+
+    Player interface is active.
+    Awaiting system connection and commands.
+  </div>
+  <div class="output-meta" id="outputMeta">
+    LOCAL SYSTEM · AI CONNECTION NOT CONFIGURED
   </div>
 </div>
 
-<div class="controls">
-  <button class="active" onclick="setState('idle',this)">Idle</button>
-  <button onclick="setState('thinking',this)">Think</button>
-  <button onclick="setState('evaluating',this)">Evaluate</button>
-  <button onclick="setState('warning',this)">Warning</button>
+<!-- SYSTEM MONITOR -->
+
+<div class="panel">
+  <div class="panel-title">SYSTEM MONITOR</div>
+  <div class="monitor">
+    <div class="monitor-item">
+      <strong id="monitorStatus">READY</strong>
+      <small>CORE STATUS</small>
+    </div>
+    <div class="monitor-item">
+      <strong id="monitorAI">OFFLINE</strong>
+      <small>AI CONNECTION</small>
+    </div>
+    <div class="monitor-item">
+      <strong id="monitorTime">--:--</strong>
+      <small>SYSTEM TIME</small>
+    </div>
+  </div>
 </div>
 
-<div class="chat">
-  <div class="chat-title">✦ SPEAK WITH THE ADMINISTRATOR</div>
+<!-- COMMAND INTERFACE -->
 
-  <div class="input-row">
+<div class="panel">
+  <div class="panel-title">COMMAND INTERFACE</div>
+
+  <form id="commandForm" class="input-row">
     <input
-      id="userInput"
-      placeholder="Say something..."
-      maxlength="250"
-      onkeydown="if(event.key==='Enter') sendMessage()"
+      id="commandInput"
+      placeholder="Enter a command..."
+      maxlength="1000"
+      autocomplete="off"
     >
-    <button class="send" onclick="sendMessage()">SEND</button>
+    <button class="send" type="submit">SEND</button>
+  </form>
+
+  <div class="commands">
+    <button type="button" data-command="system status">SYSTEM STATUS</button>
+    <button type="button" data-command="help">HELP</button>
+    <button type="button" data-command="system diagnostics">DIAGNOSTICS</button>
+  </div>
+</div>
+
+<!-- ACTIVITY LOG -->
+
+<div class="panel">
+  <div class="panel-title">SYSTEM ACTIVITY LOG</div>
+  <div class="log" id="activityLog">
+    <div class="log-entry">
+      <span class="log-time">[BOOT]</span>
+      AWAKENING core initialized.
+    </div>
   </div>
 </div>
 
 <div class="notice">
-  AWAKENING SYSTEM PROTOTYPE<br>
-  CHARACTER ANIMATION • EXPRESSION TEST
+  AWAKENING SYSTEM INTERFACE<br>
+  SYSTEM ADMINISTRATOR · CORE MODULE
 </div>
 
 </div>
 
 <script>
-const chamber = document.getElementById("chamber");
-const message = document.getElementById("message");
-const stateLabel = document.getElementById("state");
-const input = document.getElementById("userInput");
-const portrait = document.getElementById("administratorPortrait");
-const buttons = document.querySelectorAll(".controls button");
+/*
+  AI CONNECTION
 
-let responseTimer;
-let messageTimer;
-let portraitTimer;
+  Configure this only after deploying a secure backend.
 
-const portraits = {
-  idle: "assets/administrator/idle/administrator-idle.png",
-  thinking: "assets/administrator/thinking/administrator-thinking.png",
-  evaluating: "assets/administrator/evaluating/administrator-evaluating.png",
-  warning: "assets/administrator/warning/administrator-warning.png"
+  Expected endpoint:
+  POST /api/administrator
+
+  Expected request:
+  { "message": "User command" }
+
+  Expected response:
+  {
+    "reply": "System response",
+    "state": "idle"
+  }
+
+  Never put a Gemini API key in this public file.
+*/
+
+const API_ENDPOINT = "";
+
+const core = document.getElementById("systemCore");
+const stateLabel = document.getElementById("systemState");
+const output = document.getElementById("systemOutput");
+const outputMeta = document.getElementById("outputMeta");
+const input = document.getElementById("commandInput");
+const form = document.getElementById("commandForm");
+const log = document.getElementById("activityLog");
+
+const monitorStatus = document.getElementById("monitorStatus");
+const monitorAI = document.getElementById("monitorAI");
+const monitorTime = document.getElementById("monitorTime");
+const connectionStatus = document.getElementById("connectionStatus");
+
+let busy = false;
+
+const states = {
+  idle: {
+    label:"● IDLE — AWAITING COMMAND",
+    monitor:"READY"
+  },
+  processing: {
+    label:"◈ PROCESSING — EXECUTING",
+    monitor:"BUSY"
+  },
+  analyzing: {
+    label:"✦ ANALYZING — EXAMINING DATA",
+    monitor:"ANALYZING"
+  },
+  warning: {
+    label:"⚠ SYSTEM WARNING",
+    monitor:"WARNING"
+  }
 };
 
-const responses = {
-  idle: [
-    "Oh? You're finally here. I was beginning to wonder when you'd visit.",
-    "Welcome back. Tell me, how has your day been?",
-    "Take your time. I'm listening."
-  ],
+function setState(state){
+  if(!states[state]) state = "idle";
 
-  thinking: [
-    "Interesting. Allow me a moment to examine that.",
-    "Let me consider the possibilities before giving you an answer.",
-    "There is more to this situation than you might realize."
-  ],
+  core.classList.remove(
+    "processing","analyzing","warning"
+  );
 
-  evaluating: [
-    "Let's look at the facts before making a decision.",
-    "I won't simply agree with you. I want to understand your reasoning.",
-    "Your intentions are good. But are your actions helping you?"
-  ],
+  if(state !== "idle"){
+    core.classList.add(state);
+  }
 
-  warning: [
-    "Careful. You're overlooking something important.",
-    "I wouldn't recommend rushing into that decision.",
-    "We need to reconsider this before proceeding."
-  ]
-};
+  stateLabel.textContent = states[state].label;
+  stateLabel.className = "state " + state;
+  monitorStatus.textContent = states[state].monitor;
+}
 
-const labels = {
-  idle: "● IDLE — AWAITING COMMAND",
-  thinking: "◈ ANALYZING — PROCESSING",
-  evaluating: "✦ SYSTEM EVALUATION",
-  warning: "⚠ SYSTEM WARNING"
-};
+function showMessage(text,meta){
+  output.textContent = text;
+  outputMeta.textContent = meta || "SYSTEM OUTPUT";
+}
 
-/* PRELOAD ALL PORTRAITS */
+function addLog(text){
+  const entry = document.createElement("div");
+  const time = new Date().toLocaleTimeString([],{
+    hour:"2-digit",
+    minute:"2-digit"
+  });
 
-Object.values(portraits).forEach(path => {
-  const image = new Image();
-  image.src = path;
+  const stamp = document.createElement("span");
+  stamp.className = "log-time";
+  stamp.textContent = "[" + time + "]";
+
+  entry.className = "log-entry";
+  entry.appendChild(stamp);
+  entry.appendChild(document.createTextNode(text));
+
+  log.prepend(entry);
+
+  while(log.children.length > 20){
+    log.removeChild(log.lastChild);
+  }
+}
+
+function updateClock(){
+  monitorTime.textContent =
+    new Date().toLocaleTimeString([],{
+      hour:"2-digit",
+      minute:"2-digit"
+    });
+}
+
+function localCommand(command){
+  const text = command.toLowerCase().trim();
+
+  if(text === "help"){
+    return {
+      reply:
+        "AVAILABLE COMMANDS\n\n" +
+        "• system status\n" +
+        "• system diagnostics\n" +
+        "• help\n\n" +
+        "AI capabilities will become available after backend integration.",
+      state:"idle"
+    };
+  }
+
+  if(text === "system status"){
+    return {
+      reply:
+        "SYSTEM STATUS\n\n" +
+        "Core interface: Operational\n" +
+        "Visual modules: Operational\n" +
+        "Command interface: Operational\n" +
+        "AI connection: Not configured\n" +
+        "Shared player data: Not connected\n\n" +
+        "The interface is ready for backend integration.",
+      state:"idle"
+    };
+  }
+
+  if(text === "system diagnostics"){
+    return {
+      reply:
+        "DIAGNOSTIC REPORT\n\n" +
+        "Visual core: PASS\n" +
+        "State transitions: PASS\n" +
+        "Command input: PASS\n" +
+        "Activity log: PASS\n" +
+        "AI endpoint: NOT CONFIGURED\n" +
+        "Player data bridge: NOT CONFIGURED",
+      state:"analyzing"
+    };
+  }
+
+  return {
+    reply:
+      "Command received.\n\n" +
+      "The AI connection has not been configured yet. " +
+      "This interface can currently process only its built-in system commands.",
+    state:"idle"
+  };
+}
+
+async function sendCommand(command){
+  if(busy) return;
+
+  const text = command.trim();
+  if(!text) return;
+
+  busy = true;
+  input.disabled = true;
+
+  addLog("Command received: " + text);
+  setState("processing");
+  showMessage("Processing command...","SYSTEM PROCESSING");
+
+  try{
+    if(!API_ENDPOINT){
+      await new Promise(resolve => setTimeout(resolve,450));
+
+      const result = localCommand(text);
+      setState(result.state);
+      showMessage(result.reply,"LOCAL SYSTEM RESPONSE");
+      addLog("Local command processed.");
+      return;
+    }
+
+    const response = await fetch(API_ENDPOINT,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json"
+      },
+      body:JSON.stringify({
+        message:text
+      })
+    });
+
+    if(!response.ok){
+      throw new Error("Backend request failed: " + response.status);
+    }
+
+    const data = await response.json();
+
+    if(typeof data.reply !== "string"){
+      throw new Error("Invalid backend response.");
+    }
+
+    const allowedStates = [
+      "idle","processing","analyzing","warning"
+    ];
+
+    const nextState = allowedStates.includes(data.state)
+      ? data.state
+      : "idle";
+
+    setState(nextState);
+    showMessage(data.reply,"AI SYSTEM RESPONSE");
+    addLog("AI response received.");
+
+  }catch(error){
+    console.error(error);
+    setState("warning");
+    showMessage(
+      "Unable to reach the system backend.\n\n" +
+      "Please check the server connection and try again.",
+      "CONNECTION ERROR"
+    );
+    addLog("Backend connection failed.");
+
+  }finally{
+    busy = false;
+    input.disabled = false;
+    input.focus();
+  }
+}
+
+form.addEventListener("submit",event=>{
+  event.preventDefault();
+
+  const command = input.value;
+  input.value = "";
+
+  sendCommand(command);
 });
 
-/* PORTRAIT TRANSITION */
-
-function changePortrait(newState) {
-  const newImage = portraits[newState];
-
-  if (!newImage || portrait.getAttribute("src") === newImage) {
-    return;
-  }
-
-  clearTimeout(portraitTimer);
-
-  const preload = new Image();
-
-  preload.onload = () => {
-    portrait.classList.add("switching");
-
-    portraitTimer = setTimeout(() => {
-      portrait.src = newImage;
-      portrait.classList.remove("switching");
-    }, 400);
-  };
-
-  preload.onerror = () => {
-    console.error("Portrait could not be loaded:", newImage);
-    portrait.classList.remove("switching");
-  };
-
-  preload.src = newImage;
-}
-
-/* DIALOGUE TRANSITION */
-
-function updateMessage(text) {
-  clearTimeout(messageTimer);
-
-  message.classList.add("changing");
-
-  messageTimer = setTimeout(() => {
-    message.textContent = '"' + text + '"';
-    message.classList.remove("changing");
-  }, 200);
-}
-
-/* CHANGE CHARACTER STATE */
-
-function setState(newState, button, speak = true) {
-  if (!portraits[newState]) return;
-
-  clearTimeout(responseTimer);
-
-  chamber.className = "chamber " + newState;
-
-  buttons.forEach(b => b.classList.remove("active"));
-
-  if (button) button.classList.add("active");
-
-  stateLabel.textContent = labels[newState];
-
-  changePortrait(newState);
-
-  if (speak) {
-    const options = responses[newState];
-    const random = Math.floor(Math.random() * options.length);
-
-    updateMessage(options[random]);
-  }
-}
+document.querySelectorAll("[data-command]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    sendCommand(button.dataset.command);
+  });
+});
 
 /* PARTICLE GENERATOR */
 
-function createParticles() {
+function createParticles(){
   const container = document.getElementById("particles");
 
-  for (let i = 0; i < 32; i++) {
+  for(let i=0;i<32;i++){
     const particle = document.createElement("span");
 
     particle.className = "particle";
-    particle.style.left = Math.random() * 100 + "%";
+    particle.style.left = Math.random()*100 + "%";
 
     particle.style.setProperty(
       "--duration",
-      (6 + Math.random() * 10) + "s"
+      (6 + Math.random()*10) + "s"
     );
 
     particle.style.setProperty(
       "--delay",
-      (-Math.random() * 12) + "s"
+      (-Math.random()*12) + "s"
     );
 
     particle.style.setProperty(
       "--drift",
-      (Math.random() * 100 - 50) + "px"
+      (Math.random()*100 - 50) + "px"
     );
 
     container.appendChild(particle);
   }
 }
 
-/* CHAT INTERACTION */
-
-function sendMessage() {
-  const text = input.value.trim();
-
-  if (!text) return;
-
-  clearTimeout(responseTimer);
-
-  setState("thinking", buttons[1], false);
-
-  updateMessage("I hear you. Let me consider that...");
-
-  input.value = "";
-
-  responseTimer = setTimeout(() => {
-    const lower = text.toLowerCase();
-
-    let reply;
-    let nextState = "idle";
-
-    if (lower.includes("hello") || lower.includes("hi")) {
-      reply = "Well, hello there. It's good to see you again.";
-
-    } else if (
-      lower.includes("tired") ||
-      lower.includes("exhausted")
-    ) {
-      reply = "Then perhaps you need to rest. Progress doesn't require you to destroy yourself.";
-
-    } else if (
-      lower.includes("quest") ||
-      lower.includes("task")
-    ) {
-      reply = "Tell me what you're trying to accomplish. We'll break it down into something manageable.";
-
-    } else if (
-      lower.includes("money") ||
-      lower.includes("finance")
-    ) {
-      reply = "Your resources deserve careful management. Let's examine your numbers before deciding.";
-
-    } else if (
-      lower.includes("failed") ||
-      lower.includes("failure")
-    ) {
-      reply = "One setback does not define your progress. Tell me what happened.";
-
-    } else if (
-      lower.includes("danger") ||
-      lower.includes("warning") ||
-      lower.includes("risk")
-    ) {
-      reply = "We should examine that carefully. I don't want you overlooking a potential risk.";
-      nextState = "warning";
-
-    } else {
-      reply = "Interesting. Tell me more. I want to understand the situation before making a judgment.";
-    }
-
-    const index = ["idle", "thinking", "evaluating", "warning"].indexOf(nextState);
-
-    setState(nextState, buttons[index], false);
-    updateMessage(reply);
-
-  }, 1300);
-}
+/* INITIALIZATION */
 
 createParticles();
+updateClock();
+setInterval(updateClock,1000);
+
+if(API_ENDPOINT){
+  monitorAI.textContent = "READY";
+  connectionStatus.textContent = "BACKEND CONFIGURED";
+}else{
+  monitorAI.textContent = "OFFLINE";
+  connectionStatus.textContent = "SYSTEM ONLINE";
+}
 </script>
 
 </body>
