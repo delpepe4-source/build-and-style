@@ -108,8 +108,11 @@ h1 {
   z-index: 5;
   pointer-events: none;
   background: linear-gradient(
-    180deg, #08041022, transparent 30%,
-    transparent 70%, #05020bb5
+    180deg,
+    #08041022,
+    transparent 30%,
+    transparent 70%,
+    #05020bb5
   );
 }
 
@@ -122,8 +125,9 @@ h1 {
   top: 48%;
   left: 50%;
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 20px #a855f755,
-              inset 0 0 25px #a855f733;
+  box-shadow:
+    0 0 20px #a855f755,
+    inset 0 0 25px #a855f733;
   animation: halo 18s linear infinite;
   transition: filter .6s;
 }
@@ -172,12 +176,18 @@ h1 {
 }
 
 @keyframes smoke {
-  0% { transform: translate(0,15px) scale(.8) rotate(-10deg); }
-  50% { transform: translate(20px,-15px) scale(1.15) rotate(10deg); }
-  100% { transform: translate(-10px,-40px) scale(.95) rotate(-5deg); }
+  0% {
+    transform: translate(0, 15px) scale(.8) rotate(-10deg);
+  }
+  50% {
+    transform: translate(20px, -15px) scale(1.15) rotate(10deg);
+  }
+  100% {
+    transform: translate(-10px, -40px) scale(.95) rotate(-5deg);
+  }
 }
 
-/* LIVING SHADOWS */
+/* SHADOW TENDRILS */
 
 .shadow {
   position: absolute;
@@ -229,7 +239,7 @@ h1 {
   to { transform: rotate(25deg) scaleY(1.15); }
 }
 
-/* ADMINISTRATOR */
+/* CHARACTER */
 
 .character {
   position: absolute;
@@ -249,13 +259,18 @@ h1 {
   mix-blend-mode: screen;
   filter: drop-shadow(0 0 16px #9d4edd66);
   animation: breathe 5s ease-in-out infinite;
-  transition: filter .8s, transform .8s;
+  transition: opacity .4s ease, filter .8s, transform .8s;
+  opacity: 1;
   -webkit-mask-image: linear-gradient(
     to bottom, black 80%, transparent 100%
   );
   mask-image: linear-gradient(
     to bottom, black 80%, transparent 100%
   );
+}
+
+.character img.switching {
+  opacity: 0;
 }
 
 @keyframes materialize {
@@ -293,13 +308,13 @@ h1 {
 
 @keyframes rise {
   0% {
-    transform: translate(0,0) scale(.5);
+    transform: translate(0, 0) scale(.5);
     opacity: 0;
   }
   15% { opacity: .8; }
   80% { opacity: .5; }
   100% {
-    transform: translate(var(--drift),-470px) scale(1.4);
+    transform: translate(var(--drift), -470px) scale(1.4);
     opacity: 0;
   }
 }
@@ -317,7 +332,7 @@ h1 {
   text-shadow: 0 0 12px #a855f7;
 }
 
-/* STATE EFFECTS */
+/* CHARACTER STATES */
 
 .chamber.thinking {
   border-color: #a855f7aa;
@@ -332,14 +347,9 @@ h1 {
   filter: brightness(1.5);
 }
 
-.chamber.thinking .smoke {
-  opacity: .7;
-}
-
 .chamber.evaluating {
   border-color: #c084fcaa;
-  box-shadow: 0 0 45px #a855f744,
-              inset 0 0 55px #8b35d344;
+  box-shadow: 0 0 45px #a855f744, inset 0 0 55px #8b35d344;
 }
 
 .chamber.evaluating .character img {
@@ -351,14 +361,9 @@ h1 {
   filter: brightness(1.8);
 }
 
-.chamber.evaluating .shadow {
-  opacity: 1;
-}
-
 .chamber.warning {
   border-color: #e879f9;
-  box-shadow: 0 0 45px #d946ef66,
-              inset 0 0 55px #a21caf55;
+  box-shadow: 0 0 45px #d946ef66, inset 0 0 55px #a21caf55;
 }
 
 .chamber.warning .character img {
@@ -373,12 +378,6 @@ h1 {
 
 .chamber.warning .halo {
   filter: brightness(2);
-  animation-duration: 7s;
-}
-
-.chamber.warning .shadow {
-  opacity: 1;
-  filter: blur(1px);
 }
 
 /* DIALOGUE */
@@ -416,9 +415,9 @@ h1 {
   transition: opacity .25s;
 }
 
-.message.changing { opacity: 0; }
-
-/* CONTROLS */
+.message.changing {
+  opacity: 0;
+}
 
 .controls {
   display: flex;
@@ -482,7 +481,9 @@ input {
   outline: none;
 }
 
-input:focus { border-color: #b16aff; }
+input:focus {
+  border-color: #b16aff;
+}
 
 .send {
   flex: 0 0 65px;
@@ -507,6 +508,7 @@ input:focus { border-color: #b16aff; }
   *, *::before, *::after {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }
 </style>
@@ -535,9 +537,9 @@ input:focus { border-color: #b16aff; }
 
   <div class="character">
     <img
-      src="https://delpepe4-source.github.io/build-and-style/assets/administrator/idle/administrator-idle.png"
+      id="administratorPortrait"
+      src="assets/administrator/idle/administrator-idle.png"
       alt="System Administrator"
-      onerror="this.style.opacity='.12'; console.error('Administrator image failed:', this.src)"
     >
   </div>
 
@@ -578,7 +580,7 @@ input:focus { border-color: #b16aff; }
 
 <div class="notice">
   AWAKENING SYSTEM PROTOTYPE<br>
-  CHARACTER ANIMATION • INTERACTION TEST
+  CHARACTER ANIMATION • EXPRESSION TEST
 </div>
 
 </div>
@@ -588,9 +590,19 @@ const chamber = document.getElementById("chamber");
 const message = document.getElementById("message");
 const stateLabel = document.getElementById("state");
 const input = document.getElementById("userInput");
+const portrait = document.getElementById("administratorPortrait");
 const buttons = document.querySelectorAll(".controls button");
 
 let responseTimer;
+let messageTimer;
+let portraitTimer;
+
+const portraits = {
+  idle: "assets/administrator/idle/administrator-idle.png",
+  thinking: "assets/administrator/thinking/administrator-thinking.png",
+  evaluating: "assets/administrator/evaluating/administrator-evaluating.png",
+  warning: "assets/administrator/warning/administrator-warning.png"
+};
 
 const responses = {
   idle: [
@@ -598,16 +610,19 @@ const responses = {
     "Welcome back. Tell me, how has your day been?",
     "Take your time. I'm listening."
   ],
+
   thinking: [
     "Interesting. Allow me a moment to examine that.",
     "Let me consider the possibilities before giving you an answer.",
     "There is more to this situation than you might realize."
   ],
+
   evaluating: [
     "Let's look at the facts before making a decision.",
     "I won't simply agree with you. I want to understand your reasoning.",
     "Your intentions are good. But are your actions helping you?"
   ],
+
   warning: [
     "Careful. You're overlooking something important.",
     "I wouldn't recommend rushing into that decision.",
@@ -622,16 +637,61 @@ const labels = {
   warning: "⚠ SYSTEM WARNING"
 };
 
+/* PRELOAD ALL PORTRAITS */
+
+Object.values(portraits).forEach(path => {
+  const image = new Image();
+  image.src = path;
+});
+
+/* PORTRAIT TRANSITION */
+
+function changePortrait(newState) {
+  const newImage = portraits[newState];
+
+  if (!newImage || portrait.getAttribute("src") === newImage) {
+    return;
+  }
+
+  clearTimeout(portraitTimer);
+
+  const preload = new Image();
+
+  preload.onload = () => {
+    portrait.classList.add("switching");
+
+    portraitTimer = setTimeout(() => {
+      portrait.src = newImage;
+      portrait.classList.remove("switching");
+    }, 400);
+  };
+
+  preload.onerror = () => {
+    console.error("Portrait could not be loaded:", newImage);
+    portrait.classList.remove("switching");
+  };
+
+  preload.src = newImage;
+}
+
+/* DIALOGUE TRANSITION */
+
 function updateMessage(text) {
+  clearTimeout(messageTimer);
+
   message.classList.add("changing");
 
-  setTimeout(() => {
+  messageTimer = setTimeout(() => {
     message.textContent = '"' + text + '"';
     message.classList.remove("changing");
   }, 200);
 }
 
+/* CHANGE CHARACTER STATE */
+
 function setState(newState, button, speak = true) {
+  if (!portraits[newState]) return;
+
   clearTimeout(responseTimer);
 
   chamber.className = "chamber " + newState;
@@ -642,12 +702,17 @@ function setState(newState, button, speak = true) {
 
   stateLabel.textContent = labels[newState];
 
+  changePortrait(newState);
+
   if (speak) {
     const options = responses[newState];
     const random = Math.floor(Math.random() * options.length);
+
     updateMessage(options[random]);
   }
 }
+
+/* PARTICLE GENERATOR */
 
 function createParticles() {
   const container = document.getElementById("particles");
@@ -657,14 +722,17 @@ function createParticles() {
 
     particle.className = "particle";
     particle.style.left = Math.random() * 100 + "%";
+
     particle.style.setProperty(
       "--duration",
       (6 + Math.random() * 10) + "s"
     );
+
     particle.style.setProperty(
       "--delay",
       (-Math.random() * 12) + "s"
     );
+
     particle.style.setProperty(
       "--drift",
       (Math.random() * 100 - 50) + "px"
@@ -674,6 +742,8 @@ function createParticles() {
   }
 }
 
+/* CHAT INTERACTION */
+
 function sendMessage() {
   const text = input.value.trim();
 
@@ -682,12 +752,14 @@ function sendMessage() {
   clearTimeout(responseTimer);
 
   setState("thinking", buttons[1], false);
+
   updateMessage("I hear you. Let me consider that...");
 
   input.value = "";
 
   responseTimer = setTimeout(() => {
     const lower = text.toLowerCase();
+
     let reply;
     let nextState = "idle";
 
@@ -730,8 +802,7 @@ function sendMessage() {
       reply = "Interesting. Tell me more. I want to understand the situation before making a judgment.";
     }
 
-    const index = ["idle", "thinking", "evaluating", "warning"]
-      .indexOf(nextState);
+    const index = ["idle", "thinking", "evaluating", "warning"].indexOf(nextState);
 
     setState(nextState, buttons[index], false);
     updateMessage(reply);
