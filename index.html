@@ -4,470 +4,1330 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#050914">
-<title>AWAKENING — Player System</title>
+<meta name="theme-color" content="#05030b">
+<title>AWAKENING | System Interface</title>
 
 <style>
 :root {
-  --bg: #05040b;
-  --panel: #100c1b;
-  --panel2: #19112a;
-  --blue: #9860ff;
-  --cyan: #65d9ff;
-  --muted: #9286aa;
-  --line: rgba(153, 93, 255, .35);
-  --white: #f4efff;
-  --green: #75ffc8;
+  --bg: #05030b;
+  --panel: #10091d;
+  --panel2: #160d25;
+  --purple: #a855f7;
+  --purple2: #7135c9;
+  --glow: #c084fc;
+  --text: #eee5ff;
+  --muted: #9889ac;
+  --border: rgba(168,85,247,.22);
+  --danger: #d75b83;
+  --gold: #d9b66f;
 }
 
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  margin: 0;
   min-height: 100vh;
-  color: var(--white);
-  font-family: Arial, Helvetica, sans-serif;
   background:
-    radial-gradient(ellipse at 50% 0%, #29134b 0%, transparent 48%),
-    radial-gradient(ellipse at 100% 70%, #111c3a 0%, transparent 45%),
-    #05040b;
+    radial-gradient(ellipse at 50% -20%, rgba(100,35,160,.22), transparent 55%),
+    radial-gradient(ellipse at 100% 70%, rgba(55,15,90,.13), transparent 50%),
+    var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  overflow-x: hidden;
 }
+
+/* ATMOSPHERE */
+
+.ambience {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.ambience::before,
+.ambience::after {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: .12;
+  background: #812bd0;
+  animation: drift 14s ease-in-out infinite alternate;
+}
+
+.ambience::before {
+  top: 10%;
+  left: -250px;
+}
+
+.ambience::after {
+  bottom: -200px;
+  right: -200px;
+  background: #38105d;
+  animation-delay: -7s;
+}
+
+@keyframes drift {
+  from { transform: translate(0,0) scale(1); }
+  to { transform: translate(100px,-50px) scale(1.3); }
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 1450px;
+  margin: auto;
+  padding: 22px;
+}
+
+/* HEADER */
 
 header {
-  border-bottom: 1px solid var(--line);
-  background: rgba(8, 5, 17, .85);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 2px 24px;
+  border-bottom: 1px solid var(--border);
 }
 
-.logo {
-  color: #c6a3ff;
-  text-shadow: 0 0 8px #8b45ff, 0 0 25px #6121c9;
-  letter-spacing: 5px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-symbol {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--purple);
+  color: var(--glow);
+  transform: rotate(45deg);
+  box-shadow: 0 0 20px rgba(168,85,247,.2);
+  font-family: Georgia, serif;
+  font-size: 22px;
+}
+
+.brand-symbol span {
+  transform: rotate(-45deg);
+}
+
+.brand h1 {
+  font-family: Georgia, serif;
+  letter-spacing: 4px;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 3px;
+  margin-top: 4px;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #a855f7;
+  border-radius: 50%;
+  box-shadow: 0 0 12px #a855f7;
+  margin-right: 6px;
+}
+
+/* NAVIGATION */
+
+.navigation {
+  display: flex;
+  gap: 7px;
+  padding: 20px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.navigation button {
+  white-space: nowrap;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 10px 16px;
+  cursor: pointer;
+  font-size: 11px;
+  letter-spacing: 1px;
+  transition: .25s;
+}
+
+.navigation button:hover,
+.navigation button.active {
+  color: var(--glow);
+  border-color: var(--border);
+  background: rgba(168,85,247,.08);
+  box-shadow: inset 0 -2px var(--purple);
+}
+
+/* MAIN GRID */
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, .8fr);
+  gap: 18px;
+}
+
+.main-column,
+.side-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .panel {
   position: relative;
-  background: linear-gradient(135deg,
-    rgba(30, 17, 52, .96),
-    rgba(8, 10, 23, .98));
-  border: 1px solid rgba(160, 105, 255, .5);
-  border-radius: 3px;
-  box-shadow:
-    0 0 12px rgba(129, 62, 255, .12),
-    inset 0 0 22px rgba(95, 44, 180, .08);
+  background: linear-gradient(145deg, rgba(24,13,39,.96), rgba(10,6,18,.97));
+  border: 1px solid var(--border);
+  padding: 20px;
+  overflow: hidden;
 }
 
 .panel::before {
   content: "";
   position: absolute;
-  top: -1px;
-  left: -1px;
-  width: 35px;
-  height: 3px;
-  background: #c7a0ff;
-  box-shadow: 0 0 12px #9c55ff;
+  top: 0;
+  left: 20px;
+  width: 55px;
+  height: 1px;
+  background: var(--glow);
+  box-shadow: 0 0 12px var(--purple);
 }
 
-.section-heading {
-  color: #bd96ff;
-  letter-spacing: 4px;
+.panel-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
 }
 
-.avatar {
-  background: linear-gradient(145deg, #3d1b71, #090817);
-  border: 1px solid #a36bff;
-  border-radius: 3px;
-  box-shadow: 0 0 22px rgba(151, 78, 255, .3);
+.panel-title h2 {
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 1px;
+}
+
+.panel-title span {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* PLAYER STATUS */
+
+.player-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 15px;
+  align-items: center;
+}
+
+.eyebrow {
+  color: var(--glow);
+  font-size: 9px;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
 }
 
 .player-name {
-  text-shadow: 0 0 12px rgba(163, 107, 255, .4);
+  font-family: Georgia, serif;
+  font-size: clamp(25px, 5vw, 36px);
+  font-weight: 400;
+  letter-spacing: 1px;
 }
 
-.rank, .level, .stat-value {
-  color: #9fcbff;
-  text-shadow: 0 0 12px rgba(82, 160, 255, .5);
+.player-class {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 7px;
+  letter-spacing: 1px;
 }
 
-.progress {
-  background: #211633;
-  border: 1px solid rgba(151, 105, 255, .2);
-  border-radius: 2px;
+.level-box {
+  text-align: center;
+  border: 1px solid var(--border);
+  background: rgba(168,85,247,.07);
+  width: 76px;
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.level-box strong {
+  font-family: Georgia, serif;
+  color: var(--glow);
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.level-box small {
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 2px;
+}
+
+.exp-area {
+  margin-top: 22px;
+}
+
+.exp-label {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 10px;
+  margin-bottom: 8px;
+}
+
+.progress-track {
+  height: 5px;
+  background: #241632;
+  overflow: hidden;
 }
 
 .progress-fill {
-  background: linear-gradient(90deg, #6630dc, #9e6aff, #68dcff);
-  box-shadow: 0 0 15px #975cff;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--purple2), var(--glow));
+  box-shadow: 0 0 12px var(--purple);
+  transition: width .5s;
 }
 
-.stat, .branch {
-  background: linear-gradient(145deg, #19112a, #090a16);
-  border: 1px solid rgba(140, 97, 218, .35);
-  border-radius: 3px;
+/* ATTRIBUTES */
+
+.attributes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
 }
 
-.quest-icon {
-  border: 1px solid #9560ed;
-  border-radius: 3px;
-  color: #b991ff;
+.attribute {
+  background: rgba(168,85,247,.045);
+  border: 1px solid rgba(168,85,247,.13);
+  padding: 13px 8px;
+  text-align: center;
 }
 
-.nav {
-  background: rgba(6, 4, 13, .97);
-  border-top: 1px solid rgba(160, 105, 255, .4);
-  box-shadow: 0 -5px 25px rgba(105, 50, 200, .12);
+.attribute strong {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  color: var(--glow);
+  font-weight: 400;
 }
 
-.nav button {
-  border-radius: 3px;
+.attribute small {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+  margin-top: 5px;
 }
 
-.nav button.active {
-  color: #c8a7ff;
-  background: rgba(134, 75, 255, .17);
-  text-shadow: 0 0 10px #a66aff;
+/* QUESTS */
+
+.quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.primary-btn {
-  background: linear-gradient(90deg, #5423bd, #873dff, #388ce9);
-  box-shadow: 0 0 15px rgba(137, 73, 255, .3);
-  border-radius: 3px;
+.quest {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  background: rgba(0,0,0,.18);
+  border: 1px solid rgba(168,85,247,.12);
+  transition: .2s;
 }
 
-.edit-btn {
-  border: 1px solid #9560ed;
-  color: #c8a7ff;
-  border-radius: 3px;
+.quest:hover {
+  border-color: var(--border);
+  background: rgba(168,85,247,.05);
 }
 
-input {
-  background: #090714;
-  border: 1px solid rgba(150, 95, 255, .4);
-  border-radius: 3px;
+.quest.done {
+  opacity: .48;
 }
 
-.notice {
-  background: rgba(111, 58, 191, .12);
-  border-left: 3px solid #a36bff;
-  color: #d7c4ff;
+.quest.done .quest-name {
+  text-decoration: line-through;
 }
 
-.toast {
-  background: #21113b;
-  border: 1px solid #a36bff;
-  box-shadow: 0 0 20px rgba(151, 78, 255, .3);
+.quest-check {
+  appearance: none;
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  border: 1px solid var(--purple);
+  cursor: pointer;
+  position: relative;
 }
 
-.footer {
-  color: #77658f;
+.quest-check:checked {
+  background: var(--purple2);
 }
 
-.page-title {
-  color: #e6d5ff;
-  text-shadow: 0 0 14px rgba(147, 80, 255, .35);
+.quest-check:checked::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 13px;
 }
 
-.attribute-track {
-  background: #211633;
+.quest-info {
+  flex: 1;
+  min-width: 0;
 }
 
-.attribute-track div {
-  background: linear-gradient(90deg, #7137e8, #63caff);
+.quest-name {
+  font-size: 12px;
+}
+
+.quest-description {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.quest-reward {
+  color: var(--gold);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.add-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+input,
+textarea {
+  width: 100%;
+  background: #090510;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 11px 12px;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 12px rgba(168,85,247,.12);
+}
+
+button.action {
+  border: 1px solid var(--purple2);
+  color: var(--glow);
+  background: rgba(112,53,201,.12);
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 10px;
+  letter-spacing: 1px;
+  transition: .2s;
+  white-space: nowrap;
+}
+
+button.action:hover {
+  background: rgba(112,53,201,.28);
+  box-shadow: 0 0 15px rgba(168,85,247,.2);
+}
+
+/* SIDE PANELS */
+
+.system-message {
+  font-family: Georgia, serif;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #d9c8ef;
+}
+
+.system-message em {
+  color: var(--glow);
+  font-style: normal;
+}
+
+.assistant-orb {
+  width: 82px;
+  height: 82px;
+  margin: 8px auto 18px;
+  border: 1px solid rgba(192,132,252,.6);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  box-shadow: 0 0 30px rgba(168,85,247,.17), inset 0 0 25px rgba(168,85,247,.12);
+  animation: orbPulse 4s ease-in-out infinite;
+}
+
+.assistant-orb::before,
+.assistant-orb::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border: 1px solid rgba(168,85,247,.2);
+  border-radius: 50%;
+  animation: orbit 12s linear infinite;
+}
+
+.assistant-orb::after {
+  inset: -15px;
+  border-color: rgba(168,85,247,.1);
+  animation-direction: reverse;
+  animation-duration: 18s;
+}
+
+.assistant-orb span {
+  font-family: Georgia, serif;
+  color: var(--glow);
+  font-size: 30px;
+}
+
+@keyframes orbPulse {
+  50% { box-shadow: 0 0 45px rgba(168,85,247,.35), inset 0 0 35px rgba(168,85,247,.2); }
+}
+
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+
+.assistant-status {
+  color: var(--muted);
+  font-size: 9px;
+  text-align: center;
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+}
+
+.admin-link {
+  display: block;
+  text-decoration: none;
+  text-align: center;
+  padding: 13px;
+  border: 1px solid rgba(168,85,247,.35);
+  color: var(--glow);
+  font-size: 10px;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, rgba(112,53,201,.08), rgba(168,85,247,.13));
+  transition: .25s;
+}
+
+.admin-link:hover {
+  box-shadow: 0 0 25px rgba(168,85,247,.2);
+  border-color: var(--glow);
+}
+
+/* SKILLS AND INVENTORY */
+
+.skill-list,
+.inventory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skill,
+.inventory-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+}
+
+.skill small,
+.inventory-item small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.skill-bar {
+  margin-top: 6px;
+  height: 3px;
+  background: #281938;
+  width: 100%;
+}
+
+.skill-bar div {
+  height: 100%;
+  background: var(--purple);
+  box-shadow: 0 0 8px var(--purple);
+}
+
+/* JOURNAL */
+
+.journal-entry {
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(168,85,247,.13);
+}
+
+.journal-entry:last-child {
+  border-bottom: 0;
+}
+
+.journal-entry h3 {
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.journal-entry p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.journal-date {
+  color: var(--glow);
+  font-size: 9px;
+  letter-spacing: 1px;
+  margin-bottom: 7px;
+}
+
+.journal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 85px;
+}
+
+/* PAGE VIEWS */
+
+.page-view {
+  display: none;
+}
+
+.page-view.active {
+  display: block;
+  animation: appear .35s ease;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-heading {
+  margin-bottom: 20px;
+}
+
+.page-heading h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: 27px;
+}
+
+.page-heading p {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 7px;
+  letter-spacing: 1px;
+}
+
+.empty {
+  color: var(--muted);
+  font-size: 11px;
+  padding: 15px 0;
+}
+
+/* FOOTER */
+
+footer {
+  text-align: center;
+  padding: 35px 10px 15px;
+  color: #655773;
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+/* MOBILE */
+
+@media (max-width: 800px) {
+  .app { padding: 14px; }
+  .dashboard { grid-template-columns: 1fr; }
+  .side-column { display: grid; grid-template-columns: 1fr 1fr; }
+  .side-column .panel:first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 500px) {
+  .brand h1 { font-size: 16px; letter-spacing: 3px; }
+  .brand small { font-size: 8px; }
+  .header-right { font-size: 9px; }
+  .side-column { display: flex; }
+  .attributes { grid-template-columns: repeat(2, 1fr); }
+  .panel { padding: 16px; }
+  .navigation button { padding: 10px 12px; }
+  .player-card { grid-template-columns: 1fr auto; }
 }
 </style>
 </head>
 
 <body>
+<div class="ambience"></div>
+
 <div class="app">
 
 <header>
-  <div>
-    <div class="logo">AWAKENING</div>
-    <div class="system-label">PERSONAL DEVELOPMENT SYSTEM</div>
+  <div class="brand">
+    <div class="brand-symbol"><span>✦</span></div>
+    <div>
+      <h1>AWAKENING</h1>
+      <small>THE SYSTEM IS WATCHING</small>
+    </div>
   </div>
-  <div class="online">● SYSTEM ONLINE</div>
+
+  <div class="header-right">
+    <span><i class="status-dot"></i>SYSTEM ONLINE</span>
+  </div>
 </header>
 
+<nav class="navigation">
+  <button class="active" data-page="dashboard">OVERVIEW</button>
+  <button data-page="quests">QUESTS</button>
+  <button data-page="skills">SKILLS</button>
+  <button data-page="inventory">INVENTORY</button>
+  <button data-page="journal">JOURNAL</button>
+</nav>
+
 <!-- DASHBOARD -->
-<section id="home" class="screen active">
 
-  <div class="section-heading">Player Information</div>
+<section class="page-view active" id="dashboard">
+  <div class="dashboard">
 
-  <div class="panel">
-    <div class="player-top">
-      <div class="avatar">♙</div>
-      <div>
-        <div class="player-name" id="displayName">AWAKENING PLAYER</div>
-        <div class="rank">UNRANKED HUNTER</div>
-        <div class="small" style="margin-top:7px">PLAYER STATUS: ACTIVE</div>
+    <div class="main-column">
+
+      <div class="panel">
+        <div class="player-card">
+          <div>
+            <div class="eyebrow">PLAYER PROFILE</div>
+            <div class="player-name" id="playerName">THE AWAKENED</div>
+            <div class="player-class">CLASS: UNDEFINED · PATH: UNCHOSEN</div>
+          </div>
+          <div class="level-box">
+            <strong id="level">01</strong>
+            <small>LEVEL</small>
+          </div>
+        </div>
+
+        <div class="exp-area">
+          <div class="exp-label">
+            <span>EXPERIENCE</span>
+            <span id="expText">0 / 100 EXP</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="expBar"></div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="level-row">
-      <div>
-        <div class="small">CURRENT LEVEL</div>
-        <div class="level" id="levelDisplay">LV. 1</div>
+      <div class="panel">
+        <div class="panel-title">
+          <h2>Attributes</h2>
+          <span>PLAYER PARAMETERS</span>
+        </div>
+
+        <div class="attributes">
+          <div class="attribute">
+            <strong id="strength">01</strong>
+            <small>STRENGTH</small>
+          </div>
+          <div class="attribute">
+            <strong id="intelligence">01</strong>
+            <small>INTELLECT</small>
+          </div>
+          <div class="attribute">
+            <strong id="discipline">01</strong>
+            <small>DISCIPLINE</small>
+          </div>
+          <div class="attribute">
+            <strong id="vitality">01</strong>
+            <small>VITALITY</small>
+          </div>
+        </div>
       </div>
-      <div class="small" id="xpDisplay">0 / 100 XP</div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <h2>Active Quests</h2>
+          <span id="questCount">0 ACTIVE</span>
+        </div>
+
+        <div class="quest-list" id="dashboardQuests"></div>
+
+        <div class="add-row">
+          <input id="quickQuest" placeholder="Enter a new quest...">
+          <button class="action" onclick="addQuickQuest()">+ ADD</button>
+        </div>
+      </div>
+
     </div>
 
-    <div class="progress">
-      <div class="progress-fill" id="xpBar"></div>
-    </div>
-  </div>
+    <div class="side-column">
 
-  <div class="section-heading">System Overview</div>
+      <div class="panel">
+        <div class="panel-title">
+          <h2>System Assistant</h2>
+          <span>ENTITY 001</span>
+        </div>
 
-  <div class="grid">
-    <div class="stat">
-      <div class="stat-label">ACTIVE QUESTS</div>
-      <div class="stat-value">0</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">COMPLETED</div>
-      <div class="stat-value">0</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">COLLECTIONS</div>
-      <div class="stat-value">0</div>
-    </div>
-    <div class="stat">
-      <div class="stat-label">ACHIEVEMENTS</div>
-      <div class="stat-value">0</div>
-    </div>
-  </div>
+        <div class="assistant-orb"><span>✧</span></div>
+        <div class="assistant-status">AWAITING CONNECTION</div>
 
-  <div class="section-heading">Development Branches</div>
+        <p class="system-message">
+          "Your journey has begun. Every action creates a consequence.
+          Every decision shapes the person you become."
+          <br><br>
+          <em>Do not wait for a different life. Begin creating one.</em>
+        </p>
 
-  <div class="branch-grid">
-    <div class="branch">
-      <div class="branch-icon">⚔️</div>
-      <div class="branch-name">BODY</div>
-      <div class="branch-desc">Physical development</div>
+        <div style="height:18px"></div>
+        <a class="admin-link" href="administrator.html">
+          ENTER ADMINISTRATOR CHAMBER ↗
+        </a>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <h2>Skills</h2>
+          <span>DEVELOPMENT</span>
+        </div>
+        <div class="skill-list" id="dashboardSkills"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <h2>Inventory</h2>
+          <span>POSSESSIONS</span>
+        </div>
+        <div class="inventory-list" id="dashboardInventory"></div>
+      </div>
+
     </div>
-    <div class="branch">
-      <div class="branch-icon">📘</div>
-      <div class="branch-name">MIND</div>
-      <div class="branch-desc">Knowledge and creativity</div>
-    </div>
-    <div class="branch">
-      <div class="branch-icon">🛠️</div>
-      <div class="branch-name">LIFE MASTERY</div>
-      <div class="branch-desc">Practical independence</div>
-    </div>
-    <div class="branch">
-      <div class="branch-icon">💰</div>
-      <div class="branch-name">FINANCE</div>
-      <div class="branch-desc">Economic development</div>
-    </div>
-    <div class="branch">
-      <div class="branch-icon">🔥</div>
-      <div class="branch-name">CHARACTER</div>
-      <div class="branch-desc">Personal development</div>
-    </div>
-  </div>
-
-  <div class="section-heading">System Message</div>
-
-  <div class="panel">
-    <div style="color:var(--cyan);font-size:11px;letter-spacing:2px;margin-bottom:10px">
-      [ INITIALIZATION COMPLETE ]
-    </div>
-    <div style="font-size:13px;line-height:1.7">
-      Welcome, Player.<br><br>
-      Your journey begins here. Your progress will be determined by your actions in the real world.
-      <br><br>
-      The System is waiting for your first move.
-    </div>
-  </div>
-</section>
-
-<!-- STATUS -->
-<section id="status" class="screen">
-  <div class="page-title">PLAYER STATUS</div>
-  <div class="page-subtitle">Your character profile and development attributes.</div>
-
-  <div class="panel">
-    <div class="small">PLAYER NAME</div>
-    <div class="player-name" id="statusName">AWAKENING PLAYER</div>
-    <button class="edit-btn" onclick="editName()">EDIT PLAYER NAME</button>
-    <div class="info-row"><span>Level</span><strong id="statusLevel">1</strong></div>
-    <div class="info-row"><span>Hunter Rank</span><strong>Unranked</strong></div>
-    <div class="info-row"><span>Total XP</span><strong id="statusXP">0</strong></div>
-  </div>
-
-  <div class="section-heading">Character Attributes</div>
-
-  <div class="panel attributes" id="attributes">
-    <div class="attribute-row"><span class="attribute-code">STR</span><div class="attribute-track"><div style="width:10%"></div></div><span class="attribute-number">1</span></div>
-    <div class="attribute-row"><span class="attribute-code">VIT</span><div class="attribute-track"><div style="width:10%"></div></div><span class="attribute-number">1</span></div>
-    <div class="attribute-row"><span class="attribute-code">END</span><div class="attribute-track"><div style="width:10%"></div></div><span class="attribute-number">1</span></div>
-    <div class="attribute-row"><span class="attribute-code">AGI</span><div class="attribute-track"><div style="width:10%"></div></div><span class="attribute-number">1</span></div>
-    <div class="attribute-row"><span class="attribute-code">MOB</span><div class="attribute-track"><div style="width:10%"></div></div><span class="attribute-number">1</span></div>
-    <div class="attribute-row"><span class="attribute-code">INT</span><div class="attribute-track"><div style="width:10%"></div></div><span class="attribute-number">1</span></div>
-    <div class="attribute-row"><span class="attribute-code">DISC</span><div class="attribute-track"><div style="width:10%"></div></div><span class="attribute-number">1</span></div>
-    <div class="attribute-row"><span class="attribute-code">SOC</span><div class="attribute-track"><div style="width:10%"></div></div><span class="attribute-number">1</span></div>
-    <div class="attribute-row"><span class="attribute-code">WILL</span><div class="attribute-track"><div style="width:10%"></div></div><span class="attribute-number">1</span></div>
-  </div>
-
-  <div class="notice">
-    Attributes are starting values only. Future development will use actual measurements, learning milestones and demonstrated performance.
   </div>
 </section>
 
 <!-- QUESTS -->
-<section id="quests" class="screen">
-  <div class="page-title">QUEST BOARD</div>
-  <div class="page-subtitle">Your missions, challenges and real-world objectives.</div>
+
+<section class="page-view" id="quests">
+  <div class="page-heading">
+    <h2>Quest Board</h2>
+    <p>YOUR ACTIONS DETERMINE YOUR PROGRESSION.</p>
+  </div>
+
   <div class="panel">
-    <div class="quest-line">
-      <div class="quest-icon">⚔</div>
-      <div>
-        <div class="quest-title">QUEST SYSTEM UNDER DEVELOPMENT</div>
-        <div class="quest-desc">Daily, weekly, main, side and adventure quests will appear here.</div>
-      </div>
+    <div class="panel-title">
+      <h2>Available Quests</h2>
+      <span>COMPLETE TO EARN EXP</span>
+    </div>
+
+    <div class="quest-list" id="allQuests"></div>
+
+    <div class="add-row">
+      <input id="newQuest" placeholder="Describe your next objective...">
+      <button class="action" onclick="addQuest()">CREATE</button>
     </div>
   </div>
 </section>
 
-<!-- FINANCE -->
-<section id="finance" class="screen">
-  <div class="page-title">FINANCE</div>
-  <div class="page-subtitle">Your money is a resource. Protect it and use it wisely.</div>
+<!-- SKILLS -->
+
+<section class="page-view" id="skills">
+  <div class="page-heading">
+    <h2>Skill Registry</h2>
+    <p>ABILITIES ARE BUILT THROUGH REPETITION.</p>
+  </div>
+
   <div class="panel">
-    <div class="quest-title">FINANCIAL SYSTEM UNDER DEVELOPMENT</div>
-    <div class="quest-desc" style="line-height:1.7;margin-top:10px">
-      Daily income, work expenses, savings, debt, personal allowance and shard collections will be managed here.
+    <div class="panel-title">
+      <h2>Personal Development</h2>
+      <span>SKILL PROGRESSION</span>
+    </div>
+    <div class="skill-list" id="allSkills"></div>
+  </div>
+</section>
+
+<!-- INVENTORY -->
+
+<section class="page-view" id="inventory">
+  <div class="page-heading">
+    <h2>Inventory</h2>
+    <p>RESOURCES AND ITEMS ACQUIRED THROUGH YOUR JOURNEY.</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">
+      <h2>Stored Items</h2>
+      <span>PERSONAL STORAGE</span>
+    </div>
+    <div class="inventory-list" id="allInventory"></div>
+
+    <div class="add-row">
+      <input id="newItem" placeholder="Enter item name...">
+      <button class="action" onclick="addItem()">+ STORE</button>
     </div>
   </div>
 </section>
 
-<!-- PROFILE -->
-<section id="profile" class="screen">
-  <div class="page-title">SYSTEM PROFILE</div>
-  <div class="page-subtitle">Personal settings and system information.</div>
-  <div class="panel">
-    <div class="info-row"><span>System</span><strong>AWAKENING</strong></div>
-    <div class="info-row"><span>Version</span><strong>1.0 Foundation</strong></div>
-    <div class="info-row"><span>Storage</span><strong>Local device</strong></div>
-    <div class="info-row"><span>Connection</span><strong>Offline capable</strong></div>
-    <button class="edit-btn" onclick="editName()">EDIT PLAYER NAME</button>
+<!-- JOURNAL -->
+
+<section class="page-view" id="journal">
+  <div class="page-heading">
+    <h2>Personal Journal</h2>
+    <p>RECORD WHAT HAPPENS. UNDERSTAND WHAT CHANGES.</p>
   </div>
-  <div class="notice">
-    Your profile is saved in this browser on this device. Cloud synchronization and account backup will be added in a later stage.
+
+  <div class="panel">
+    <div class="panel-title">
+      <h2>New Record</h2>
+      <span>PRIVATE LOG</span>
+    </div>
+
+    <div class="journal-form">
+      <input id="journalTitle" placeholder="Entry title...">
+      <textarea id="journalSituation" placeholder="What happened? Describe the situation..."></textarea>
+      <textarea id="journalAction" placeholder="What did you do, or try to do?"></textarea>
+      <textarea id="journalLesson" placeholder="What was the outcome? What did you learn?"></textarea>
+      <button class="action" onclick="saveJournal()">SAVE JOURNAL ENTRY</button>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:18px">
+    <div class="panel-title">
+      <h2>Previous Records</h2>
+      <span id="journalCount">0 ENTRIES</span>
+    </div>
+    <div id="journalEntries"></div>
   </div>
 </section>
 
-<div class="footer">AWAKENING SYSTEM · BUILD YOUR REALITY</div>
+<footer>
+  AWAKENING SYSTEM · VERSION 0.1 · YOUR STORY BEGINS HERE
+</footer>
 
 </div>
-
-<div class="nav">
-  <button class="active" onclick="showScreen('home',this)">⌂<br>HOME</button>
-  <button onclick="showScreen('status',this)">♙<br>STATUS</button>
-  <button onclick="showScreen('quests',this)">⚔<br>QUESTS</button>
-  <button onclick="showScreen('finance',this)">◈<br>FINANCE</button>
-  <button onclick="showScreen('profile',this)">⚙<br>PROFILE</button>
-</div>
-
-<div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = "awakening_player_v1";
+/* =================================
+   SYSTEM DATA
+================================= */
 
-let player = {
-  name: "AWAKENING PLAYER",
-  xp: 0,
-  level: 1
+const STORAGE_KEY = "awakening_player_data";
+
+const defaultData = {
+  level: 1,
+  exp: 0,
+  attributes: {
+    strength: 1,
+    intelligence: 1,
+    discipline: 1,
+    vitality: 1
+  },
+
+  quests: [
+    {
+      id: 1,
+      name: "Begin the Journey",
+      description: "Take the first step toward a better version of yourself.",
+      reward: 20,
+      done: false
+    },
+    {
+      id: 2,
+      name: "Train Your Body",
+      description: "Complete a physical training session.",
+      reward: 25,
+      done: false
+    },
+    {
+      id: 3,
+      name: "Feed Your Potential",
+      description: "Eat properly and take care of your body.",
+      reward: 15,
+      done: false
+    }
+  ],
+
+  skills: [
+    { name: "Physical Conditioning", level: 1, progress: 15 },
+    { name: "Learning", level: 1, progress: 10 },
+    { name: "Discipline", level: 1, progress: 5 },
+    { name: "Creativity", level: 1, progress: 20 }
+  ],
+
+  inventory: [
+    { name: "Willpower", quantity: 1 },
+    { name: "Unwritten Potential", quantity: 1 }
+  ],
+
+  journal: []
 };
 
-function loadPlayer() {
+let data;
+
+function loadData() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const data = JSON.parse(saved);
-      if (typeof data.name === "string") player.name = data.name;
-      if (Number.isFinite(data.xp) && data.xp >= 0) player.xp = data.xp;
-      if (Number.isFinite(data.level) && data.level >= 1) player.level = data.level;
+    data = saved ? JSON.parse(saved) : structuredClone(defaultData);
+
+    if (!data || !Array.isArray(data.quests) ||
+        !Array.isArray(data.skills) ||
+        !Array.isArray(data.inventory) ||
+        !Array.isArray(data.journal)) {
+      throw new Error("Invalid save data");
     }
   } catch (error) {
-    console.log("Could not load player data.");
-  }
-  updateDisplay();
-}
-
-function savePlayer() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(player));
-    return true;
-  } catch (error) {
-    showToast("Unable to save data on this device.");
-    return false;
+    data = structuredClone(defaultData);
   }
 }
 
-function updateDisplay() {
-  document.getElementById("displayName").textContent = player.name;
-  document.getElementById("statusName").textContent = player.name;
-
-  document.getElementById("levelDisplay").textContent = "LV. " + player.level;
-  document.getElementById("statusLevel").textContent = player.level;
-
-  document.getElementById("xpDisplay").textContent =
-    player.xp + " / 100 XP";
-
-  document.getElementById("statusXP").textContent = player.xp;
-
-  document.getElementById("xpBar").style.width =
-    Math.min(player.xp, 100) + "%";
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
-function editName() {
-  const newName = prompt("Enter your player name:", player.name);
-  if (newName === null) return;
+/* =================================
+   NAVIGATION
+================================= */
 
-  const cleanName = newName.trim().slice(0, 30);
-  if (!cleanName) {
-    showToast("Player name cannot be empty.");
+document.querySelectorAll(".navigation button").forEach(button => {
+  button.addEventListener("click", () => {
+    const page = button.dataset.page;
+
+    document.querySelectorAll(".navigation button")
+      .forEach(item => item.classList.remove("active"));
+
+    document.querySelectorAll(".page-view")
+      .forEach(item => item.classList.remove("active"));
+
+    button.classList.add("active");
+    document.getElementById(page).classList.add("active");
+
+    render();
+  });
+});
+
+/* =================================
+   PLAYER PROGRESSION
+================================= */
+
+function gainExp(amount) {
+  data.exp += amount;
+
+  while (data.exp >= 100) {
+    data.exp -= 100;
+    data.level++;
+
+    data.attributes.discipline++;
+  }
+
+  saveData();
+  render();
+}
+
+/* =================================
+   QUEST MANAGEMENT
+================================= */
+
+function completeQuest(id, checked) {
+  const quest = data.quests.find(item => item.id === id);
+  if (!quest || quest.done === checked) return;
+
+  quest.done = checked;
+
+  if (checked) {
+    gainExp(quest.reward);
+  } else {
+    saveData();
+    render();
+  }
+}
+
+function addQuickQuest() {
+  const input = document.getElementById("quickQuest");
+  const name = input.value.trim();
+
+  if (!name) return;
+
+  data.quests.push({
+    id: Date.now(),
+    name,
+    description: "A new personal objective.",
+    reward: 10,
+    done: false
+  });
+
+  input.value = "";
+  saveData();
+  render();
+}
+
+function addQuest() {
+  const input = document.getElementById("newQuest");
+  const name = input.value.trim();
+
+  if (!name) return;
+
+  data.quests.push({
+    id: Date.now(),
+    name,
+    description: "A new personal objective.",
+    reward: 10,
+    done: false
+  });
+
+  input.value = "";
+  saveData();
+  render();
+}
+
+function questHTML(quest) {
+  return `
+    <div class="quest ${quest.done ? "done" : ""}">
+      <input
+        class="quest-check"
+        type="checkbox"
+        ${quest.done ? "checked" : ""}
+        onchange="completeQuest(${quest.id}, this.checked)"
+      >
+      <div class="quest-info">
+        <div class="quest-name">${escapeHTML(quest.name)}</div>
+        <div class="quest-description">${escapeHTML(quest.description)}</div>
+      </div>
+      <div class="quest-reward">+${quest.reward} EXP</div>
+    </div>
+  `;
+}
+
+/* =================================
+   INVENTORY
+================================= */
+
+function addItem() {
+  const input = document.getElementById("newItem");
+  const name = input.value.trim();
+
+  if (!name) return;
+
+  const existing = data.inventory.find(
+    item => item.name.toLowerCase() === name.toLowerCase()
+  );
+
+  if (existing) {
+    existing.quantity++;
+  } else {
+    data.inventory.push({ name, quantity: 1 });
+  }
+
+  input.value = "";
+  saveData();
+  render();
+}
+
+function inventoryHTML() {
+  if (!data.inventory.length) {
+    return `<div class="empty">Your inventory is empty.</div>`;
+  }
+
+  return data.inventory.map(item => `
+    <div class="inventory-item">
+      <span>◇ ${escapeHTML(item.name)}</span>
+      <small>× ${item.quantity}</small>
+    </div>
+  `).join("");
+}
+
+/* =================================
+   JOURNAL
+================================= */
+
+function saveJournal() {
+  const title = document.getElementById("journalTitle").value.trim();
+  const situation = document.getElementById("journalSituation").value.trim();
+  const action = document.getElementById("journalAction").value.trim();
+  const lesson = document.getElementById("journalLesson").value.trim();
+
+  if (!title || !situation) {
+    alert("Please enter a title and describe what happened.");
     return;
   }
 
-  player.name = cleanName.toUpperCase();
-  if (savePlayer()) {
-    updateDisplay();
-    showToast("Player profile updated.");
+  data.journal.unshift({
+    id: Date.now(),
+    title,
+    situation,
+    action,
+    lesson,
+    date: new Date().toLocaleString()
+  });
+
+  document.getElementById("journalTitle").value = "";
+  document.getElementById("journalSituation").value = "";
+  document.getElementById("journalAction").value = "";
+  document.getElementById("journalLesson").value = "";
+
+  saveData();
+  render();
+}
+
+function journalHTML() {
+  if (!data.journal.length) {
+    return `<div class="empty">No records have been created yet.</div>`;
   }
+
+  return data.journal.map(entry => `
+    <div class="journal-entry">
+      <div class="journal-date">${escapeHTML(entry.date)}</div>
+      <h3>${escapeHTML(entry.title)}</h3>
+      <p><strong>Situation:</strong> ${escapeHTML(entry.situation)}</p>
+      ${entry.action ? `<p><strong>Action:</strong> ${escapeHTML(entry.action)}</p>` : ""}
+      ${entry.lesson ? `<p><strong>Outcome / Lesson:</strong> ${escapeHTML(entry.lesson)}</p>` : ""}
+    </div>
+  `).join("");
 }
 
-function showScreen(screenId, button) {
-  document.querySelectorAll(".screen").forEach(screen => {
-    screen.classList.remove("active");
-  });
+/* =================================
+   SKILLS
+================================= */
 
-  document.getElementById(screenId).classList.add("active");
+function skillHTML() {
+  if (!data.skills.length) {
+    return `<div class="empty">No skills registered.</div>`;
+  }
 
-  document.querySelectorAll(".nav button").forEach(btn => {
-    btn.classList.remove("active");
-  });
-
-  button.classList.add("active");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  return data.skills.map(skill => `
+    <div>
+      <div class="skill">
+        <span>${escapeHTML(skill.name)}</span>
+        <small>LV. ${skill.level}</small>
+      </div>
+      <div class="skill-bar">
+        <div style="width:${Math.min(100, Math.max(0, skill.progress))}%"></div>
+      </div>
+    </div>
+  `).join("");
 }
 
-function showToast(message) {
-  const toast = document.getElementById("toast");
-  toast.textContent = message;
-  toast.style.display = "block";
+/* =================================
+   SECURITY / TEXT DISPLAY
+================================= */
 
-  clearTimeout(window.toastTimer);
-  window.toastTimer = setTimeout(() => {
-    toast.style.display = "none";
-  }, 2200);
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
 }
 
-loadPlayer();
+/* =================================
+   RENDER SYSTEM
+================================= */
+
+function render() {
+  document.getElementById("level").textContent =
+    String(data.level).padStart(2, "0");
+
+  document.getElementById("expText").textContent =
+    `${data.exp} / 100 EXP`;
+
+  document.getElementById("expBar").style.width =
+    `${data.exp}%`;
+
+  document.getElementById("strength").textContent =
+    String(data.attributes.strength).padStart(2, "0");
+
+  document.getElementById("intelligence").textContent =
+    String(data.attributes.intelligence).padStart(2, "0");
+
+  document.getElementById("discipline").textContent =
+    String(data.attributes.discipline).padStart(2, "0");
+
+  document.getElementById("vitality").textContent =
+    String(data.attributes.vitality).padStart(2, "0");
+
+  const activeQuests = data.quests.filter(q => !q.done);
+
+  document.getElementById("questCount").textContent =
+    `${activeQuests.length} ACTIVE`;
+
+  document.getElementById("dashboardQuests").innerHTML =
+    activeQuests.length
+      ? activeQuests.slice(0, 5).map(questHTML).join("")
+      : `<div class="empty">No active quests. Create a new objective.</div>`;
+
+  document.getElementById("allQuests").innerHTML =
+    data.quests.length
+      ? data.quests.map(questHTML).join("")
+      : `<div class="empty">No quests available.</div>`;
+
+  document.getElementById("dashboardSkills").innerHTML =
+    skillHTML();
+
+  document.getElementById("allSkills").innerHTML =
+    skillHTML();
+
+  document.getElementById("dashboardInventory").innerHTML =
+    inventoryHTML();
+
+  document.getElementById("allInventory").innerHTML =
+    inventoryHTML();
+
+  document.getElementById("journalEntries").innerHTML =
+    journalHTML();
+
+  document.getElementById("journalCount").textContent =
+    `${data.journal.length} ENTRIES`;
+}
+
+/* =================================
+   INITIALIZATION
+================================= */
+
+loadData();
+render();
 </script>
+
 </body>
 </html>
-
