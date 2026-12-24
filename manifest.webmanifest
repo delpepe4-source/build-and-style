@@ -1,12 +1,1 @@
 
-{
-  "name": "Build & Style",
-  "short_name": "BuildStyle",
-  "description": "Personal fitness and outfit tracker",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#111111",
-  "theme_color": "#111111",
-  "orientation": "portrait",
-  "icons": []
-}
