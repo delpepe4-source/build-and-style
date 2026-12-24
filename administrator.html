@@ -259,13 +259,18 @@ h1 {
   mix-blend-mode: screen;
   filter: drop-shadow(0 0 16px #9d4edd66);
   animation: breathe 5s ease-in-out infinite;
-  transition: filter .8s, transform .8s;
+  transition: opacity .4s ease, filter .8s, transform .8s;
+  opacity: 1;
   -webkit-mask-image: linear-gradient(
     to bottom, black 80%, transparent 100%
   );
   mask-image: linear-gradient(
     to bottom, black 80%, transparent 100%
   );
+}
+
+.character img.switching {
+  opacity: 0;
 }
 
 @keyframes materialize {
@@ -532,9 +537,9 @@ input:focus {
 
   <div class="character">
     <img
+      id="administratorPortrait"
       src="assets/administrator/idle/administrator-idle.png"
       alt="System Administrator"
-      onerror="this.style.opacity='.12'; console.error('Administrator image failed to load:', this.src)"
     >
   </div>
 
@@ -575,7 +580,7 @@ input:focus {
 
 <div class="notice">
   AWAKENING SYSTEM PROTOTYPE<br>
-  CHARACTER ANIMATION • INTERACTION TEST
+  CHARACTER ANIMATION • EXPRESSION TEST
 </div>
 
 </div>
@@ -585,10 +590,19 @@ const chamber = document.getElementById("chamber");
 const message = document.getElementById("message");
 const stateLabel = document.getElementById("state");
 const input = document.getElementById("userInput");
-
+const portrait = document.getElementById("administratorPortrait");
 const buttons = document.querySelectorAll(".controls button");
 
 let responseTimer;
+let messageTimer;
+let portraitTimer;
+
+const portraits = {
+  idle: "assets/administrator/idle/administrator-idle.png",
+  thinking: "assets/administrator/thinking/administrator-thinking.png",
+  evaluating: "assets/administrator/evaluating/administrator-evaluating.png",
+  warning: "assets/administrator/warning/administrator-warning.png"
+};
 
 const responses = {
   idle: [
@@ -623,16 +637,61 @@ const labels = {
   warning: "⚠ SYSTEM WARNING"
 };
 
+/* PRELOAD ALL PORTRAITS */
+
+Object.values(portraits).forEach(path => {
+  const image = new Image();
+  image.src = path;
+});
+
+/* PORTRAIT TRANSITION */
+
+function changePortrait(newState) {
+  const newImage = portraits[newState];
+
+  if (!newImage || portrait.getAttribute("src") === newImage) {
+    return;
+  }
+
+  clearTimeout(portraitTimer);
+
+  const preload = new Image();
+
+  preload.onload = () => {
+    portrait.classList.add("switching");
+
+    portraitTimer = setTimeout(() => {
+      portrait.src = newImage;
+      portrait.classList.remove("switching");
+    }, 400);
+  };
+
+  preload.onerror = () => {
+    console.error("Portrait could not be loaded:", newImage);
+    portrait.classList.remove("switching");
+  };
+
+  preload.src = newImage;
+}
+
+/* DIALOGUE TRANSITION */
+
 function updateMessage(text) {
+  clearTimeout(messageTimer);
+
   message.classList.add("changing");
 
-  setTimeout(() => {
+  messageTimer = setTimeout(() => {
     message.textContent = '"' + text + '"';
     message.classList.remove("changing");
   }, 200);
 }
 
+/* CHANGE CHARACTER STATE */
+
 function setState(newState, button, speak = true) {
+  if (!portraits[newState]) return;
+
   clearTimeout(responseTimer);
 
   chamber.className = "chamber " + newState;
@@ -643,12 +702,17 @@ function setState(newState, button, speak = true) {
 
   stateLabel.textContent = labels[newState];
 
+  changePortrait(newState);
+
   if (speak) {
     const options = responses[newState];
     const random = Math.floor(Math.random() * options.length);
+
     updateMessage(options[random]);
   }
 }
+
+/* PARTICLE GENERATOR */
 
 function createParticles() {
   const container = document.getElementById("particles");
@@ -658,14 +722,17 @@ function createParticles() {
 
     particle.className = "particle";
     particle.style.left = Math.random() * 100 + "%";
+
     particle.style.setProperty(
       "--duration",
       (6 + Math.random() * 10) + "s"
     );
+
     particle.style.setProperty(
       "--delay",
       (-Math.random() * 12) + "s"
     );
+
     particle.style.setProperty(
       "--drift",
       (Math.random() * 100 - 50) + "px"
@@ -674,6 +741,8 @@ function createParticles() {
     container.appendChild(particle);
   }
 }
+
+/* CHAT INTERACTION */
 
 function sendMessage() {
   const text = input.value.trim();
@@ -690,6 +759,7 @@ function sendMessage() {
 
   responseTimer = setTimeout(() => {
     const lower = text.toLowerCase();
+
     let reply;
     let nextState = "idle";
 
@@ -732,10 +802,9 @@ function sendMessage() {
       reply = "Interesting. Tell me more. I want to understand the situation before making a judgment.";
     }
 
-    setState(nextState, buttons[
-      ["idle", "thinking", "evaluating", "warning"].indexOf(nextState)
-    ], false);
+    const index = ["idle", "thinking", "evaluating", "warning"].indexOf(nextState);
 
+    setState(nextState, buttons[index], false);
     updateMessage(reply);
 
   }, 1300);
