@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05030b">
+<title>AWAKENING | System Interface</title>
+<style>
+:root{
+  --bg:#05030b;--panel:#10091d;--panel2:#160d25;--panel3:#0b0612;
+  --purple:#a855f7;--purple2:#7135c9;--glow:#c084fc;--text:#eee5ff;
+  --muted:#9889ac;--faint:#665575;--line:rgba(168,85,247,.22);
+  --gold:#d9b66f;--red:#d76b83;--green:#78c9a1;
+  --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% -15%,rgba(94,35,145,.24),transparent 52%),radial-gradient(ellipse at 100% 75%,rgba(55,15,90,.12),transparent 45%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.ambience{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.ambience:before,.ambience:after{content:"";position:absolute;width:440px;height:440px;border-radius:50%;filter:blur(110px);opacity:.12;background:#812bd0;animation:drift 18s ease-in-out infinite alternate}
+.ambience:before{top:8%;left:-300px}.ambience:after{right:-280px;bottom:-180px;background:#3b155d;animation-delay:-8s}
+@keyframes drift{to{transform:translate(110px,-65px) scale(1.25)}}
+.app{position:relative;z-index:1;max-width:1500px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 2px 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{width:42px;height:42px;border:1px solid var(--purple);display:grid;place-items:center;transform:rotate(45deg);color:var(--glow);font:24px var(--serif);box-shadow:0 0 22px #7135c944}
+.brand-mark span{transform:rotate(-45deg)}
+.brand h1{font:500 20px var(--serif);letter-spacing:4px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:3px;margin-top:4px}
+.header-meta{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:10px;letter-spacing:1px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--purple);box-shadow:0 0 10px var(--purple);margin-right:7px}
+.header-actions{display:flex;gap:8px}
+.nav{display:flex;gap:5px;padding:16px 0;overflow:auto;scrollbar-width:none}
+.nav button{white-space:nowrap;border:1px solid transparent;background:transparent;color:var(--muted);padding:10px 13px;font-size:10px;letter-spacing:1px;transition:.2s}
+.nav button:hover,.nav button.active{color:var(--glow);border-color:var(--line);background:#a855f70d;box-shadow:inset 0 -2px var(--purple)}
+.view{display:none;animation:appear .3s ease}.view.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.page-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:8px 0 20px}
+.page-heading h2{font:400 29px var(--serif);letter-spacing:.5px}.page-heading p{font-size:10px;color:var(--muted);letter-spacing:1.5px;margin-top:6px}
+.eyebrow{font-size:9px;letter-spacing:2.5px;color:var(--glow);margin-bottom:9px}
+.panel{position:relative;background:linear-gradient(145deg,rgba(24,13,39,.96),rgba(10,6,18,.97));border:1px solid var(--line);padding:19px;min-width:0;overflow:hidden}
+.panel:before{content:"";position:absolute;top:0;left:20px;width:52px;height:1px;background:var(--glow);box-shadow:0 0 12px var(--purple)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.panel-head h3{font:400 16px var(--serif);letter-spacing:.7px}.panel-head span{font-size:9px;color:var(--muted);letter-spacing:1px}
+.grid{display:grid;gap:16px}.dashboard-grid{grid-template-columns:minmax(0,1.55fr) minmax(270px,.8fr)}
+.main-col,.side-col{display:flex;flex-direction:column;gap:16px}
+.two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
+.three-col{grid-template-columns:repeat(3,minmax(0,1fr))}
+.statline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.stat{padding:12px 8px;text-align:center;background:#a855f708;border:1px solid #a855f71c}
+.stat strong{display:block;font:400 24px var(--serif);color:var(--glow)}.stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px;margin-top:4px}
+.player-top{display:flex;justify-content:space-between;gap:14px;align-items:center}
+.player-name{font:400 clamp(26px,4vw,38px) var(--serif);letter-spacing:1px}.player-sub{font-size:10px;color:var(--muted);margin-top:6px;letter-spacing:1px}
+.level-box{width:75px;height:75px;flex-shrink:0;border:1px solid var(--line);background:#a855f70d;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.level-box strong{font:400 30px var(--serif);color:var(--glow)}.level-box small{font-size:8px;letter-spacing:2px;color:var(--muted)}
+.progress-wrap{margin-top:19px}.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-bottom:7px}
+.track{height:5px;background:#281938;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--purple2),var(--glow));box-shadow:0 0 10px var(--purple);transition:width .3s}
+.action{border:1px solid var(--purple2);color:var(--glow);background:#7135c91c;padding:10px 13px;font-size:10px;letter-spacing:1px;transition:.2s}
+.action:hover{background:#7135c944;box-shadow:0 0 15px #a855f733}.action.subtle{border-color:var(--line);color:var(--muted);background:transparent}
+.action.danger{border-color:#d76b8355;color:#e69aad;background:#d76b8310}
+.field,select,textarea{width:100%;background:#090510;border:1px solid var(--line);color:var(--text);padding:11px 12px;outline:none;font-size:11px;border-radius:0}
+.field:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 12px #a855f71c}
+textarea{resize:vertical;min-height:75px}
+.form-row{display:flex;gap:8px;align-items:center}.form-stack{display:grid;gap:9px}
+.muted{color:var(--muted)}.tiny{font-size:10px;color:var(--muted)}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}
+.list{display:flex;flex-direction:column;gap:9px}
+.item{display:flex;align-items:center;gap:11px;padding:12px;background:#00000025;border:1px solid #a855f71c;min-width:0}
+.item-main{flex:1;min-width:0}.item-title{font-size:11px}.item-desc{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.5}
+.item-meta{font-size:10px;color:var(--gold);white-space:nowrap}
+.check{appearance:none;width:18px;height:18px;flex-shrink:0;border:1px solid var(--purple);position:relative;cursor:pointer}
+.check:checked{background:var(--purple2)}.check:checked:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:12px}
+.completed{opacity:.48}.completed .item-title{text-decoration:line-through}
+.badge{display:inline-block;padding:4px 7px;border:1px solid var(--line);color:var(--glow);font-size:8px;letter-spacing:1px;text-transform:uppercase}
+.badge.gold{color:var(--gold);border-color:#d9b66f44}.badge.red{color:var(--red);border-color:#d76b8344}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.tile{padding:13px;border:1px solid #a855f71c;background:#a855f708}.tile strong{display:block;font:400 22px var(--serif);color:var(--glow)}.tile small{color:var(--muted);font-size:9px;letter-spacing:1px}
+.notice{padding:12px;border-left:2px solid var(--purple);background:#a855f70b;color:#d9c8ef;font:14px/1.65 var(--serif)}
+.empty{padding:14px 0;color:var(--muted);font-size:11px}
+.skill-row{display:grid;gap:6px}.skill-top{display:flex;justify-content:space-between;font-size:11px}.skill-top small{color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:10px;min-width:520px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #a855f71b}
+th{color:var(--muted);font-weight:500;letter-spacing:1px;font-size:9px}
+td{color:#dfd3ed}
+.money{font:400 23px var(--serif);color:var(--glow)}
+.finance-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.finance-card{padding:13px;border:1px solid #a855f71c;background:#a855f708}
+.finance-card small{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}
+.finance-card strong{display:block;font:400 20px var(--serif);margin-top:7px;color:var(--text);overflow-wrap:anywhere}
+.reward-card{padding:14px;border:1px solid #a855f71c;background:linear-gradient(145deg,#a855f70c,#00000018);display:grid;gap:8px}
+.reward-card h4{font:400 15px var(--serif)}.reward-card p{font-size:10px;color:var(--muted);line-height:1.5}
+.reward-card .cost{color:var(--gold);font-size:10px}
+.journal-entry{padding:13px 0;border-bottom:1px solid #a855f71c}.journal-entry:last-child{border:0}
+.journal-entry h4{font:400 15px var(--serif);margin:5px 0}.journal-entry p{font-size:10px;color:var(--muted);line-height:1.65;white-space:pre-wrap;margin-top:5px}
+.journal-date{font-size:9px;color:var(--glow);letter-spacing:1px}
+.module-icon{font:22px var(--serif);color:var(--glow);width:30px;text-align:center}
+.orb{width:74px;height:74px;border:1px solid #c084fc88;border-radius:50%;margin:5px auto 15px;display:grid;place-items:center;color:var(--glow);font:30px var(--serif);box-shadow:0 0 28px #a855f729,inset 0 0 25px #a855f71c;animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 42px #a855f755,inset 0 0 32px #a855f733}}
+footer{text-align:center;padding:32px 8px 14px;color:#655773;font-size:9px;letter-spacing:3px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#160d25;border:1px solid var(--line);padding:11px 16px;color:var(--text);font-size:11px;z-index:10;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.dashboard-grid{grid-template-columns:1fr}.side-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.side-col .panel:first-child{grid-column:1/-1}}
+@media(max-width:600px){.app{padding:13px}.brand h1{font-size:16px}.header-meta{font-size:9px}.header-actions{display:none}.page-heading{align-items:start;flex-direction:column}.page-heading h2{font-size:25px}.two-col,.three-col{grid-template-columns:1fr}.side-col{display:flex}.statline{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:15px}.nav button{padding:10px 11px}}
+</style>
+</head>
+<body>
+<div class="ambience"></div>
+<div class="app">
+<header>
+  <div class="brand"><div class="brand-mark"><span>✦</span></div><div><h1>AWAKENING</h1><small>THE SYSTEM IS WATCHING</small></div></div>
+  <div class="header-meta"><span><i class="dot"></i>SYSTEM ONLINE</span><span id="todayLabel"></span></div>
+  <div class="header-actions"><button class="action subtle" onclick="exportData()">EXPORT DATA</button><button class="action subtle" onclick="document.getElementById('importFile').click()">IMPORT</button><input id="importFile" type="file" accept="application/json" hidden onchange="importData(event)"></div>
+</header>
+<nav class="nav" id="navigation">
+  <button class="active" data-view="overview">OVERVIEW</button>
+  <button data-view="quests">QUESTS</button>
+  <button data-view="treasury">TREASURY</button>
+  <button data-view="vault">ARTIFACT VAULT</button>
+  <button data-view="fitness">FITNESS</button>
+  <button data-view="life">LIFE MASTERY</button>
+  <button data-view="learning">LEARNING</button>
+  <button data-view="creative">CREATIVE</button>
+  <button data-view="journal">JOURNAL</button>
+  <button data-view="profile">PROFILE</button>
+  <button data-view="calendar">CALENDAR</button>
+  <button data-view="inventory">INVENTORY</button>
+</nav>
+
+<!-- OVERVIEW -->
+<section class="view active" id="overview">
+ <div class="page-heading"><div><h2>System Overview</h2><p>YOUR LIFE. YOUR PROGRESSION. YOUR STORY.</p></div><span class="badge">PLAYER INTERFACE · V1</span></div>
+ <div class="grid dashboard-grid">
+  <div class="main-col">
+   <div class="panel">
+    <div class="player-top"><div><div class="eyebrow">PLAYER PROFILE</div><div class="player-name" id="overviewName">THE AWAKENED</div><div class="player-sub" id="overviewRank">UNRANKED · PATH UNCHOSEN</div></div><div class="level-box"><strong id="overviewLevel">01</strong><small>LEVEL</small></div></div>
+    <div class="progress-wrap"><div class="progress-label"><span>EXPERIENCE</span><span id="overviewExp">0 / 100 EXP</span></div><div class="track"><div class="fill" id="overviewExpBar"></div></div></div>
+   </div>
+   <div class="panel"><div class="panel-head"><h3>Core Attributes</h3><span>PLAYER PARAMETERS</span></div><div class="statline" id="overviewStats"></div></div>
+   <div class="panel"><div class="panel-head"><h3>Active Quests</h3><span id="overviewQuestCount">0 ACTIVE</span></div><div class="list" id="overviewQuests"></div><button class="action subtle" style="margin-top:13px" onclick="showView('quests')">OPEN QUEST BOARD ↗</button></div>
+   <div class="panel"><div class="panel-head"><h3>Recent Activity</h3><span>PROGRESSION LOG</span></div><div id="activityFeed" class="list"></div></div>
+  </div>
+  <div class="side-col">
+   <div class="panel"><div class="panel-head"><h3>Administrator</h3><span>ENTITY 001</span></div><div class="orb">✧</div><div class="eyebrow" style="text-align:center">AWAITING CONNECTION</div><p class="notice">"Every decision shapes the person you become. Begin with what is within your control."</p><a class="action" style="display:block;text-align:center;text-decoration:none;margin-top:15px" href="administrator.html">ENTER ADMINISTRATOR CHAMBER ↗</a><p class="tiny" style="margin-top:10px;text-align:center">AI connection will be integrated separately.</p></div>
+   <div class="panel"><div class="panel-head"><h3>Treasury Snapshot</h3><span>FINANCIAL STATUS</span></div><div class="tiles" id="treasurySnapshot"></div><button class="action subtle" style="width:100%;margin-top:12px" onclick="showView('treasury')">OPEN TREASURY ↗</button></div>
+   <div class="panel"><div class="panel-head"><h3>Artifact Progress</h3><span>REWARD FUND</span></div><div id="vaultSnapshot"></div><button class="action subtle" style="width:100%;margin-top:12px" onclick="showView('vault')">ENTER VAULT ↗</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- QUESTS -->
+<section class="view" id="quests">
+ <div class="page-heading"><div><h2>Quest Board</h2><p>OBJECTIVES THAT MOVE YOUR LIFE FORWARD.</p></div><span class="badge">QUEST REGISTRY</span></div>
+ <div class="grid two-col">
+  <div class="panel"><div class="panel-head"><h3>Create Quest</h3><span>NEW OBJECTIVE</span></div>
+   <div class="form-stack">
+    <input class="field" id="questName" placeholder="Quest title">
+    <textarea id="questDesc" placeholder="Describe the objective and what completion means..."></textarea>
+    <div class="form-row"><select id="questType"><option>Daily</option><option>Weekly</option><option>Main</option><option>Side</option><option>Emergency</option><option>Custom</option></select><select id="questDifficulty"><option value="Easy">Easy</option><option value="Normal" selected>Normal</option><option value="Hard">Hard</option><option value="Elite">Elite</option></select></div>
+    <div class="form-row"><input class="field" id="questReward" type="number" min="0" value="20" placeholder="EXP reward"><input class="field" id="questDeadline" type="date"></div>
+    <button class="action" onclick="addQuest()">REGISTER QUEST</button>
+   </div>
+  </div>
+  <div class="panel"><div class="panel-head"><h3>Quest Statistics</h3><span>YOUR RECORD</span></div><div class="finance-cards" id="questStats"></div><p class="tiny" style="margin-top:13px">Quest completion grants the configured EXP once. Unchecking a completed quest does not remove earned EXP.</p></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Active & Available Quests</h3><span>ALL CATEGORIES</span></div><div class="list" id="questList"></div></div>
+ <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Completed Quests</h3><span>CLAIMED PROGRESS</span></div><div class="list" id="completedQuests"></div></div>
+</section>
+
+<!-- TREASURY -->
+<section class="view" id="treasury">
+ <div class="page-heading"><div><h2>Treasury</h2><p>KNOW WHERE YOUR MONEY COMES FROM AND WHERE IT GOES.</p></div><span class="badge gold">FINANCIAL MANAGEMENT</span></div>
+ <div class="finance-cards" id="financeCards"></div>
+ <div class="grid two-col" style="margin-top:16px">
+  <div class="panel"><div class="panel-head"><h3>Record Transaction</h3><span>INCOME / EXPENSE</span></div>
+   <div class="form-stack">
+    <select id="txType"><option value="income">Income</option><option value="expense">Expense</option><option value="debt">Debt payment</option><option value="deposit">Savings allocation</option></select>
+    <input class="field" id="txAmount" type="number" min="0.01" step="0.01" placeholder="Amount (₱)">
+    <input class="field" id="txLabel" placeholder="Description (e.g. delivery earnings, fuel)">
+    <select id="txCategory"><option>Delivery income</option><option>Fuel</option><option>Work expense</option><option>Food</option><option>Personal expense</option><option>Debt</option><option>General savings</option><option>Emergency fund</option><option>Artifact fund</option><option>Other</option></select>
+    <input class="field" id="txDate" type="date">
+    <button class="action" onclick="addTransaction()">RECORD TRANSACTION</button>
+   </div>
+  </div>
+  <div class="panel"><div class="panel-head"><h3>Money Allocation</h3><span>ALLOCATE AVAILABLE FUNDS</span></div>
+   <div class="form-stack">
+    <select id="allocationTarget"><option value="generalSavings">General savings</option><option value="emergencyFund">Emergency fund</option><option value="artifactFund">Artifact fund</option><option value="personalAllowance">Personal allowance</option></select>
+    <input class="field" id="allocationAmount" type="number" min="0.01" step="0.01" placeholder="Amount (₱)">
+    <button class="action" onclick="allocateMoney()">ALLOCATE FUNDS</button>
+    <p class="tiny">Allocations move money from your unallocated balance into a separate envelope. They do not count as spending.</p>
+   </div>
+   <div style="height:15px"></div><div class="tiles" id="allocationTiles"></div>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Transaction History</h3><span>FINANCIAL LEDGER</span></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>TYPE</th><th>DESCRIPTION</th><th>CATEGORY</th><th>AMOUNT</th></tr></thead><tbody id="transactionRows"></tbody></table></div></div>
+ <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Financial Notes</h3><span>IMPORTANT</span></div><p class="tiny">This is a personal tracking ledger, not a bank account. Enter your actual starting balances and transactions carefully. Net earnings are calculated from recorded income minus recorded work expenses. Allocations are tracked separately from expenses.</p></div>
+</section>
+
+<!-- ARTIFACT VAULT -->
+<section class="view" id="vault">
+ <div class="page-heading"><div><h2>Artifact Vault</h2><p>TURN FINANCIAL DISCIPLINE INTO MEANINGFUL REWARDS.</p></div><span class="badge gold">REAL-WORLD REWARDS</span></div>
+ <div class="grid two-col">
+  <div class="panel"><div class="panel-head"><h3>Create Reward Target</h3><span>VAULT REGISTRY</span></div><div class="form-stack">
+   <input class="field" id="rewardName" placeholder="Reward name (e.g. new shoes)">
+   <textarea id="rewardDesc" placeholder="Why do you want this?"></textarea>
+   <div class="form-row"><input class="field" id="rewardCost" type="number" min="1" placeholder="Target amount ₱"><select id="rewardCategory"><option>Clothing</option><option>Footwear</option><option>Accessories</option><option>Grooming</option><option>Fitness</option><option>Technology</option><option>Creative tools</option><option>Experience</option><option>Other wants</option></select></div>
+   <button class="action" onclick="addReward()">SEAL ARTIFACT TARGET</button>
+  </div></div>
+  <div class="panel"><div class="panel-head"><h3>Vault Principles</h3><span>COLLECTION RULES</span></div><p class="notice">"An artifact is earned through intention, patience and preparation."</p><p class="tiny" style="margin-top:12px">Essential expenses are not rewards. The Vault is for discretionary wants and meaningful experiences. Fund a target only with money allocated to your Artifact Fund.</p></div>
+ </div>
+ <div class="grid two-col" id="rewardList" style="margin-top:16px"></div>
+</section>
+
+<!-- FITNESS -->
+<section class="view" id="fitness">
+ <div class="page-heading"><div><h2>Physical Development</h2><p>STRENGTH, CONDITIONING, RECOVERY.</p></div><span class="badge">FITNESS MODULE</span></div>
+ <div class="grid two-col">
+  <div class="panel"><div class="panel-head"><h3>Log Body Metrics</h3><span>PERSONAL RECORD</span></div><div class="form-stack"><div class="form-row"><input class="field" id="bodyWeight" type="number" step=".1" placeholder="Weight (kg)"><input class="field" id="bodyDate" type="date"></div><button class="action" onclick="addMetric()">SAVE BODY METRIC</button></div><div id="metricHistory" style="margin-top:14px"></div></div>
+  <div class="panel"><div class="panel-head"><h3>Training Log</h3><span>SESSION RECORD</span></div><div class="form-stack"><input class="field" id="workoutName" placeholder="Workout / session name"><textarea id="workoutNotes" placeholder="Exercises, sets, reps, performance, recovery..."></textarea><input class="field" id="workoutDate" type="date"><button class="action" onclick="addWorkout()">SAVE TRAINING SESSION</button></div><div id="workoutHistory" style="margin-top:14px"></div></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Nutrition Log</h3><span>DAILY FOOD RECORD</span></div><div class="form-row"><input class="field" id="foodName" placeholder="Meal / food"><input class="field" id="foodProtein" type="number" min="0" placeholder="Protein (g)"><button class="action" onclick="addFood()">ADD</button></div><div id="nutritionHistory" style="margin-top:13px"></div></div>
+</section>
+
+<!-- LIFE MASTERY -->
+<section class="view" id="life">
+ <div class="page-heading"><div><h2>Life Mastery</h2><p>THE SMALL THINGS ARE PART OF THE QUEST.</p></div><span class="badge">PERSONAL DEVELOPMENT</span></div>
+ <div class="grid two-col">
+  <div class="panel"><div class="panel-head"><h3>Daily Practices</h3><span>HABIT RECORD</span></div><div class="form-row"><input class="field" id="habitName" placeholder="Add a daily practice"><button class="action" onclick="addHabit()">ADD</button></div><div class="list" id="habitList" style="margin-top:13px"></div></div>
+  <div class="panel"><div class="panel-head"><h3>Personal Goals</h3><span>MILESTONES</span></div><div class="form-stack"><input class="field" id="goalName" placeholder="Goal / milestone"><input class="field" id="goalDate" type="date"><button class="action" onclick="addGoal()">REGISTER GOAL</button></div><div class="list" id="goalList" style="margin-top:13px"></div></div>
+ </div>
+</section>
+
+<!-- LEARNING -->
+<section class="view" id="learning">
+ <div class="page-heading"><div><h2>Learning & Skills</h2><p>KNOWLEDGE BECOMES CAPABILITY THROUGH PRACTICE.</p></div><span class="badge">SKILL REGISTRY</span></div>
+ <div class="grid two-col">
+  <div class="panel"><div class="panel-head"><h3>Register Skill</h3><span>DEVELOPMENT PATH</span></div><div class="form-row"><input class="field" id="skillName" placeholder="Skill name"><button class="action" onclick="addSkill()">ADD SKILL</button></div><div class="list" id="skillList" style="margin-top:14px"></div></div>
+  <div class="panel"><div class="panel-head"><h3>Knowledge Notes</h3><span>LIBRARY ENTRY</span></div><div class="form-stack"><input class="field" id="knowledgeTitle" placeholder="Topic / title"><textarea id="knowledgeNote" placeholder="What did you learn? Add useful notes or references..."></textarea><button class="action" onclick="addKnowledge()">SAVE KNOWLEDGE</button></div><div id="knowledgeList" style="margin-top:13px"></div></div>
+ </div>
+</section>
+
+<!-- CREATIVE -->
+<section class="view" id="creative">
+ <div class="page-heading"><div><h2>Creative Workshop</h2><p>IDEAS REQUIRE EXECUTION TO BECOME REAL.</p></div><span class="badge">CREATIVE DEVELOPMENT</span></div>
+ <div class="panel"><div class="panel-head"><h3>Creative Projects</h3><span>PROJECT REGISTRY</span></div><div class="form-row"><input class="field" id="projectName" placeholder="Project name"><select id="projectType"><option>Writing</option><option>Drawing</option><option>Animation</option><option>Design</option><option>Other</option></select><button class="action" onclick="addProject()">CREATE</button></div><div class="list" id="projectList" style="margin-top:14px"></div></div>
+</section>
+
+<!-- JOURNAL -->
+<section class="view" id="journal">
+ <div class="page-heading"><div><h2>Personal Journal</h2><p>RECORD REALITY. REFLECT. FIND THE NEXT STEP.</p></div><span class="badge">PRIVATE LOG</span></div>
+ <div class="grid two-col">
+  <div class="panel"><div class="panel-head"><h3>New Journal Entry</h3><span>REFLECTION</span></div><div class="form-stack"><input class="field" id="journalTitle" placeholder="Entry title"><textarea id="journalSituation" placeholder="What happened? Describe the situation..."></textarea><textarea id="journalAction" placeholder="What did you try or do?"></textarea><textarea id="journalOutcome" placeholder="What was the outcome?"></textarea><textarea id="journalLesson" placeholder="What did you learn? What remains unresolved?"></textarea><button class="action" onclick="saveJournal()">SAVE ENTRY</button></div></div>
+  <div class="panel"><div class="panel-head"><h3>Journal Guidance</h3><span>REFLECTION FRAMEWORK</span></div><p class="notice">"Write honestly. This record is not a performance. It is a way to understand what is happening and what you can do next."</p><p class="tiny" style="margin-top:12px">Future Administrator integration: with your permission, AI can review selected entries, identify recurring or unresolved problems, suggest practical steps, and offer to turn an actionable step into a quest. Nothing should become a quest automatically.</p></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Previous Records</h3><span id="journalCount">0 ENTRIES</span></div><div id="journalList"></div></div>
+</section>
+
+<!-- PROFILE -->
+<section class="view" id="profile">
+ <div class="page-heading"><div><h2>Player Profile</h2><p>IDENTITY, ATTRIBUTES AND PROGRESSION.</p></div><span class="badge">CHARACTER RECORD</span></div>
+ <div class="grid two-col">
+  <div class="panel"><div class="panel-head"><h3>Identity</h3><span>PLAYER DETAILS</span></div><div class="form-stack"><input class="field" id="profileName" placeholder="Player name"><input class="field" id="profileTitle" placeholder="Current title"><select id="profileRank"><option>Unranked</option><option>F Rank</option><option>E Rank</option><option>D Rank</option><option>C Rank</option><option>B Rank</option><option>A Rank</option><option>S Rank</option></select><button class="action" onclick="saveProfile()">UPDATE PROFILE</button></div></div>
+  <div class="panel"><div class="panel-head"><h3>Attributes</h3><span>ALLOCATE POINTS</span></div><p class="tiny" id="pointsAvailable">Available points: 0</p><div class="list" id="attributeControls" style="margin-top:12px"></div></div>
+ </div>
+ <div class="panel" style="margin-top:16px"><div class="panel-head"><h3>Achievements & Titles</h3><span>RECOGNITION</span></div><div id="achievementList"></div></div>
+</section>
+
+<!-- CALENDAR -->
+<section class="view" id="calendar">
+ <div class="page-heading"><div><h2>Calendar & Reminders</h2><p>KEEP YOUR COMMITMENTS VISIBLE.</p></div><span class="badge">SCHEDULE</span></div>
+ <div class="panel"><div class="panel-head"><h3>Register Reminder</h3><span>UPCOMING EVENT</span></div><div class="form-row"><input class="field" id="eventName" placeholder="Event / deadline"><input class="field" id="eventDate" type="date"><button class="action" onclick="addEvent()">ADD EVENT</button></div><div class="list" id="eventList" style="margin-top:14px"></div></div>
+</section>
+
+<!-- INVENTORY -->
+<section class="view" id="inventory">
+ <div class="page-heading"><div><h2>Inventory</h2><p>RESOURCES, ITEMS AND PERSONAL COLLECTIONS.</p></div><span class="badge">ITEM REGISTRY</span></div>
+ <div class="panel"><div class="panel-head"><h3>Store Item</h3><span>PERSONAL INVENTORY</span></div><div class="form-row"><input class="field" id="itemName" placeholder="Item name"><input class="field" id="itemQty" type="number" min="1" value="1" placeholder="Quantity"><button class="action" onclick="addInventory()">STORE ITEM</button></div><div class="list" id="inventoryList" style="margin-top:14px"></div></div>
+</section>
+
+<footer>AWAKENING SYSTEM · FOUNDATION BUILD · YOUR STORY BEGINS HERE</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY="awakening_system_v1";
+const defaults={
+ profile:{name:"THE AWAKENED",title:"",rank:"Unranked"},
+ level:1,exp:0,points:0,
+ attributes:{strength:1,intelligence:1,discipline:1,vitality:1},
+ quests:[],transactions:[],
+ balances:{unallocated:0,generalSavings:0,emergencyFund:0,artifactFund:0,personalAllowance:0,debt:0},
+ rewards:[],metrics:[],workouts:[],nutrition:[],habits:[],habitChecks:{},goals:[],
+ skills:[{name:"Creative Practice",level:1,progress:0},{name:"Learning",level:1,progress:0}],
+ knowledge:[],projects:[],journal:[],events:[],inventory:[],activity:[],achievements:[]
+};
+let state;
+const $=id=>document.getElementById(id);
+const money=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){
+ try{const raw=localStorage.getItem(KEY);state=raw?{...clone(defaults),...JSON.parse(raw)}:clone(defaults);
+  for(const k of Object.keys(defaults))if(state[k]===undefined)state[k]=clone(defaults[k]);
+  state.attributes={...defaults.attributes,...state.attributes};state.balances={...defaults.balances,...state.balances};state.profile={...defaults.profile,...state.profile};
+ }catch(e){state=clone(defaults);toast("Save data could not be read; starting with a fresh local profile.")}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2300)}
+function logActivity(message){state.activity.unshift({message,date:new Date().toLocaleString()});state.activity=state.activity.slice(0,30)}
+function showView(id){
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+ render();window.scrollTo({top:0,behavior:"smooth"});
+}
+$("navigation").addEventListener("click",e=>{const b=e.target.closest("button[data-view]");if(b)showView(b.dataset.view)});
+function gainExp(amount){
+ state.exp+=Math.max(0,Number(amount)||0);
+ while(state.exp>=100){state.exp-=100;state.level++;state.points+=2;state.attributes.discipline++;}
+ if(state.level>=5&&!state.achievements.includes("Rising Awakening"))state.achievements.push("Rising Awakening");
+}
+function addQuest(){
+ const name=$("questName").value.trim();if(!name)return toast("Enter a quest title.");
+ state.quests.unshift({id:Date.now(),name,desc:$("questDesc").value.trim(),type:$("questType").value,difficulty:$("questDifficulty").value,reward:Math.max(0,Number($("questReward").value)||0),deadline:$("questDeadline").value,done:false,created:today(),paid:false});
+ logActivity("Registered quest: "+name);["questName","questDesc","questDeadline"].forEach(id=>$(id).value="");save();render();toast("Quest registered.");
+}
+function finishQuest(id,checked){
+ const q=state.quests.find(x=>x.id===id);if(!q||q.done===checked)return;
+ q.done=checked;if(checked&&!q.paid){gainExp(q.reward);q.paid=true;logActivity("Completed quest: "+q.name+" (+"+q.reward+" EXP)");}
+ else if(!checked){logActivity("Reopened quest: "+q.name)}
+ save();render();
+}
+function questMarkup(q){
+ return `<div class="item ${q.done?"completed":""}"><input class="check" type="checkbox" ${q.done?"checked":""} onchange="finishQuest(${q.id},this.checked)"><div class="item-main"><div class="item-title">${safe(q.name)} <span class="badge">${safe(q.type)}</span> <span class="badge">${safe(q.difficulty)}</span></div><div class="item-desc">${safe(q.desc||"No description provided.")}${q.deadline?" · Due "+safe(q.deadline):""}</div></div><div class="item-meta">+${q.reward} EXP</div></div>`;
+}
+function addTransaction(){
+ const amount=Number($("txAmount").value),type=$("txType").value,label=$("txLabel").value.trim(),category=$("txCategory").value,date=$("txDate").value||today();
+ if(!(amount>0)||!label)return toast("Enter a valid amount and description.");
+ if(type==="income")state.balances.unallocated+=amount;
+ else if(type==="expense"){if(amount>state.balances.unallocated)return toast("Not enough unallocated balance. Record or allocate funds first.");state.balances.unallocated-=amount;}
+ else if(type==="debt"){if(amount>state.balances.unallocated)return toast("Not enough unallocated balance.");state.balances.unallocated-=amount;state.balances.debt=Math.max(0,state.balances.debt-amount);}
+ else if(type==="deposit"){if(amount>state.balances.unallocated)return toast("Not enough unallocated balance.");state.balances.unallocated-=amount;state.balances.generalSavings+=amount;}
+ state.transactions.unshift({id:Date.now(),amount,type,label,category,date});logActivity("Treasury: "+type+" · "+label);save();render();$("txAmount").value="";$("txLabel").value="";toast("Transaction recorded.");
+}
+function allocateMoney(){
+ const target=$("allocationTarget").value,amount=Number($("allocationAmount").value);
+ if(!(amount>0))return toast("Enter a valid allocation amount.");
+ if(amount>state.balances.unallocated)return toast("Insufficient unallocated balance.");
+ state.balances.unallocated-=amount;state.balances[target]+=amount;
+ state.transactions.unshift({id:Date.now(),amount,type:"allocation",label:"Allocated to "+target,category:target,date:today()});
+ logActivity("Allocated "+money(amount)+" to "+target);save();render();$("allocationAmount").value="";toast("Funds allocated.");
+}
+function addReward(){
+ const name=$("rewardName").value.trim(),cost=Number($("rewardCost").value);if(!name||!(cost>0))return toast("Enter a reward and target amount.");
+ state.rewards.unshift({id:Date.now(),name,desc:$("rewardDesc").value.trim(),cost,category:$("rewardCategory").value,saved:0,unlocked:false});
+ logActivity("Created Artifact Vault target: "+name);save();render();["rewardName","rewardDesc","rewardCost"].forEach(id=>$(id).value="");toast("Artifact target created.");
+}
+function fundReward(id){
+ const r=state.rewards.find(x=>x.id===id);if(!r||r.unlocked)return;
+ const remaining=Math.max(0,r.cost-r.saved),available=state.balances.artifactFund,amount=Number(prompt("Amount to transfer from Artifact Fund (available "+money(available)+"): ",Math.min(remaining,available).toFixed(2)));
+ if(!Number.isFinite(amount)||amount<=0)return;
+ if(amount>available)return toast("Insufficient Artifact Fund balance.");
+ state.balances.artifactFund-=amount;r.saved+=amount;
+ if(r.saved>=r.cost){r.saved=r.cost;r.unlocked=true;logActivity("Artifact unlocked: "+r.name);state.achievements.push("Artifact unlocked: "+r.name)}
+ state.transactions.unshift({id:Date.now(),amount,type:"artifact",label:"Vault contribution: "+r.name,category:"Artifact Vault",date:today()});
+ save();render();toast(r.unlocked?"Artifact unlocked!":"Vault contribution added.");
+}
+function addMetric(){const w=Number($("bodyWeight").value);if(!(w>0))return toast("Enter a valid weight.");state.metrics.unshift({weight:w,date:$("bodyDate").value||today()});save();render();$("bodyWeight").value="";toast("Metric saved.")}
+function addWorkout(){const name=$("workoutName").value.trim();if(!name)return toast("Enter a session name.");state.workouts.unshift({name,notes:$("workoutNotes").value,date:$("workoutDate").value||today()});logActivity("Training session: "+name);save();render();$("workoutName").value="";$("workoutNotes").value="";toast("Training session saved.")}
+function addFood(){const name=$("foodName").value.trim(),protein=Number($("foodProtein").value)||0;if(!name)return toast("Enter a meal.");state.nutrition.unshift({name,protein,date:today()});save();render();$("foodName").value="";$("foodProtein").value="";toast("Nutrition entry saved.")}
+function addHabit(){const name=$("habitName").value.trim();if(!name)return;state.habits.push({id:Date.now(),name});save();render();$("habitName").value="";}
+function toggleHabit(id,checked){state.habitChecks[today()+"_"+id]=checked;save();render()}
+function addGoal(){const name=$("goalName").value.trim();if(!name)return;state.goals.unshift({id:Date.now(),name,date:$("goalDate").value,done:false});save();render();$("goalName").value="";$("goalDate").value="";}
+function toggleGoal(id,checked){const g=state.goals.find(x=>x.id===id);if(g){g.done=checked;if(checked){gainExp(10);logActivity("Milestone completed: "+g.name)}save();render()}}
+function addSkill(){const name=$("skillName").value.trim();if(!name)return;state.skills.push({name,level:1,progress:0});save();render();$("skillName").value="";}
+function addKnowledge(){const title=$("knowledgeTitle").value.trim(),note=$("knowledgeNote").value.trim();if(!title||!note)return toast("Add a title and note.");state.knowledge.unshift({title,note,date:today()});save();render();$("knowledgeTitle").value="";$("knowledgeNote").value="";}
+function addProject(){const name=$("projectName").value.trim();if(!name)return;state.projects.unshift({id:Date.now(),name,type:$("projectType").value,status:"In progress"});save();render();$("projectName").value="";}
+function saveJournal(){const title=$("journalTitle").value.trim(),situation=$("journalSituation").value.trim();if(!title||!situation)return toast("A title and situation are required.");state.journal.unshift({title,situation,action:$("journalAction").value,outcome:$("journalOutcome").value,lesson:$("journalLesson").value,date:new Date().toLocaleString()});logActivity("Journal entry recorded: "+title);save();render();["journalTitle","journalSituation","journalAction","journalOutcome","journalLesson"].forEach(id=>$(id).value="");toast("Journal entry saved.")}
+function saveProfile(){state.profile.name=$("profileName").value.trim()||"THE AWAKENED";state.profile.title=$("profileTitle").value.trim();state.profile.rank=$("profileRank").value;save();render();toast("Profile updated.")}
+function allocateAttribute(key){if(state.points<=0)return toast("No unallocated attribute points.");state.points--;state.attributes[key]++;save();render()}
+function addEvent(){const name=$("eventName").value.trim(),date=$("eventDate").value;if(!name||!date)return toast("Enter an event and date.");state.events.push({id:Date.now(),name,date});save();render();$("eventName").value="";$("eventDate").value="";}
+function addInventory(){const name=$("itemName").value.trim(),qty=Math.max(1,Number($("itemQty").value)||1);if(!name)return;const old=state.inventory.find(x=>x.name.toLowerCase()===name.toLowerCase());if(old)old.qty+=qty;else state.inventory.push({name,qty});save();render();$("itemName").value="";$("itemQty").value=1;}
+function exportData(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="awakening-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);toast("Backup exported.")}
+function importData(event){const file=event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const incoming=JSON.parse(reader.result);if(!incoming||typeof incoming!=="object"||!incoming.profile||!Array.isArray(incoming.quests))throw Error();if(!confirm("Replace this browser's AWAKENING data with the selected backup?"))return;state={...clone(defaults),...incoming};save();render();toast("Backup imported.")}catch(e){toast("That file is not a valid AWAKENING backup.")}};reader.readAsText(file);event.target.value=""}
+function sumType(type){return state.transactions.filter(t=>t.type===type).reduce((s,t)=>s+t.amount,0)}
+function expenseTotal(){return sumType("expense")}
+function render(){
+ $("todayLabel").textContent=new Date().toLocaleDateString("en-PH",{weekday:"short",month:"short",day:"numeric"});
+ $("overviewName").textContent=state.profile.name;$("overviewRank").textContent=(state.profile.title?state.profile.title+" · ":"")+state.profile.rank.toUpperCase();
+ $("overviewLevel").textContent=String(state.level).padStart(2,"0");$("overviewExp").textContent=state.exp+" / 100 EXP";$("overviewExpBar").style.width=state.exp+"%";
+ const labels={strength:"STRENGTH",intelligence:"INTELLECT",discipline:"DISCIPLINE",vitality:"VITALITY"};
+ $("overviewStats").innerHTML=Object.entries(state.attributes).map(([k,v])=>`<div class="stat"><strong>${v}</strong><small>${labels[k]}</small></div>`).join("");
+ const active=state.quests.filter(q=>!q.done);$("overviewQuestCount").textContent=active.length+" ACTIVE";
+ $("overviewQuests").innerHTML=active.length?active.slice(0,5).map(questMarkup).join(""):'<div class="empty">No active quests. Register your next objective.</div>';
+ $("activityFeed").innerHTML=state.activity.length?state.activity.slice(0,6).map(a=>`<div class="item"><div class="item-main"><div class="item-title">${safe(a.message)}</div><div class="item-desc">${safe(a.date)}</div></div></div>`).join(""):'<div class="empty">Your activity will appear here.</div>';
+ const b=state.balances;$("treasurySnapshot").innerHTML=`<div class="tile"><strong>${money(b.unallocated)}</strong><small>AVAILABLE</small></div><div class="tile"><strong>${money(b.generalSavings)}</strong><small>SAVINGS</small></div><div class="tile"><strong>${money(b.emergencyFund)}</strong><small>EMERGENCY</small></div><div class="tile"><strong>${money(b.artifactFund)}</strong><small>ARTIFACT FUND</small></div>`;
+ const next=state.rewards.find(r=>!r.unlocked);$("vaultSnapshot").innerHTML=next?`<div class="item-main"><div class="item-title">${safe(next.name)}</div><div class="progress-label" style="margin-top:9px"><span>${money(next.saved)} saved</span><span>${money(next.cost)}</span></div><div class="track"><div class="fill" style="width:${Math.min(100,next.saved/next.cost*100)}%"></div></div></div>`:'<div class="empty">No active artifact targets.</div>';
+ $("questList").innerHTML=active.length?active.map(questMarkup).join(""):'<div class="empty">No active quests.</div>';$("completedQuests").innerHTML=state.quests.some(q=>q.done)?state.quests.filter(q=>q.done).map(questMarkup).join(""):'<div class="empty">No completed quests yet.</div>';
+ const done=state.quests.filter(q=>q.done).length;$("questStats").innerHTML=[["TOTAL",state.quests.length],["ACTIVE",active.length],["COMPLETED",done]].map(x=>`<div class="finance-card"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join("");
+ const income=sumType("income"),workExpenses=state.transactions.filter(t=>t.type==="expense"&&["Fuel","Work expense"].includes(t.category)).reduce((s,t)=>s+t.amount,0),net=income-workExpenses;
+ $("financeCards").innerHTML=[["GROSS INCOME",money(income)],["WORK EXPENSES",money(workExpenses)],["NET EARNINGS",money(net)],["UNALLOCATED",money(b.unallocated)],["GENERAL SAVINGS",money(b.generalSavings)],["EMERGENCY FUND",money(b.emergencyFund)],["ARTIFACT FUND",money(b.artifactFund)],["DEBT REMAINING",money(b.debt)]].map(x=>`<div class="finance-card"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join("");
+ $("allocationTiles").innerHTML=[["AVAILABLE",b.unallocated],["SAVINGS",b.generalSavings],["EMERGENCY",b.emergencyFund],["ARTIFACT",b.artifactFund],["ALLOWANCE",b.personalAllowance]].map(x=>`<div class="tile"><strong style="font-size:17px">${money(x[1])}</strong><small>${x[0]}</small></div>`).join("");
+ $("transactionRows").innerHTML=state.transactions.length?state.transactions.map(t=>`<tr><td>${safe(t.date)}</td><td>${safe(t.type)}</td><td>${safe(t.label)}</td><td>${safe(t.category)}</td><td>${money(t.amount)}</td></tr>`).join(""):'<tr><td colspan="5" class="muted">No transactions recorded.</td></tr>';
+ $("rewardList").innerHTML=state.rewards.length?state.rewards.map(r=>`<div class="reward-card"><div class="panel-head"><h3>${safe(r.name)}</h3><span class="badge ${r.unlocked?"gold":""}">${r.unlocked?"UNLOCKED":safe(r.category)}</span></div><p>${safe(r.desc)}</p><div class="cost">TARGET · ${money(r.cost)}</div><div class="progress-label"><span>${money(r.saved)} SAVED</span><span>${Math.min(100,Math.round(r.saved/r.cost*100))}%</span></div><div class="track"><div class="fill" style="width:${Math.min(100,r.saved/r.cost*100)}%"></div></div>${r.unlocked?'<span class="green tiny">ARTIFACT ACQUIRED</span>':`<button class="action" onclick="fundReward(${r.id})">CONTRIBUTE FROM ARTIFACT FUND</button>`}</div>`).join(""):'<div class="panel"><div class="empty">The vault is empty. Create a reward target.</div></div>';
+ $("metricHistory").innerHTML=state.metrics.slice(0,5).map(m=>`<div class="item"><div class="item-main">${m.weight} kg</div><span class="tiny">${safe(m.date)}</span></div>`).join("")||'<div class="empty">No body metrics logged.</div>';
+ $("workoutHistory").innerHTML=state.workouts.slice(0,5).map(w=>`<div class="item"><div class="item-main"><div class="item-title">${safe(w.name)}</div><div class="item-desc">${safe(w.notes)}</div></div><span class="tiny">${safe(w.date)}</span></div>`).join("")||'<div class="empty">No sessions logged.</div>';
+ const protein=state.nutrition.filter(n=>n.date===today()).reduce((s,n)=>s+n.protein,0);$("nutritionHistory").innerHTML=`<p class="tiny" style="margin-bottom:8px">TODAY'S LOGGED PROTEIN: <strong class="gold">${protein} g</strong></p>`+state.nutrition.slice(0,8).map(n=>`<div class="item"><div class="item-main">${safe(n.name)}</div><span class="item-meta">${n.protein} g protein</span></div>`).join("");
+ $("habitList").innerHTML=state.habits.map(h=>`<div class="item"><input class="check" type="checkbox" ${state.habitChecks[today()+"_"+h.id]?"checked":""} onchange="toggleHabit(${h.id},this.checked)"><div class="item-main">${safe(h.name)}</div></div>`).join("")||'<div class="empty">Add practices you want to build.</div>';
+ $("goalList").innerHTML=state.goals.map(g=>`<div class="item ${g.done?"completed":""}"><input class="check" type="checkbox" ${g.done?"checked":""} onchange="toggleGoal(${g.id},this.checked)"><div class="item-main"><div class="item-title">${safe(g.name)}</div><div class="item-desc">${g.date?"Target: "+safe(g.date):"No target date"}</div></div></div>`).join("")||'<div class="empty">No milestones registered.</div>';
+ $("skillList").innerHTML=state.skills.map((s,i)=>`<div class="skill-row"><div class="skill-top"><span>${safe(s.name)}</span><small>LV. ${s.level} · ${s.progress}%</small></div><div class="track"><div class="fill" style="width:${Math.min(100,s.progress)}%"></div></div><button class="action subtle" onclick="practiceSkill(${i})">LOG PRACTICE (+10%)</button></div>`).join("")||'<div class="empty">No skills registered.</div>';
+ $("knowledgeList").innerHTML=state.knowledge.map(k=>`<div class="journal-entry"><div class="journal-date">${safe(k.date)}</div><h4>${safe(k.title)}</h4><p>${safe(k.note)}</p></div>`).join("")||'<div class="empty">No knowledge entries.</div>';
+ $("projectList").innerHTML=state.projects.map(p=>`<div class="item"><div class="module-icon">✧</div><div class="item-main"><div class="item-title">${safe(p.name)}</div><div class="item-desc">${safe(p.type)} · ${safe(p.status)}</div></div></div>`).join("")||'<div class="empty">No creative projects yet.</div>';
+ $("journalCount").textContent=state.journal.length+" ENTRIES";$("journalList").innerHTML=state.journal.map(j=>`<div class="journal-entry"><div class="journal-date">${safe(j.date)}</div><h4>${safe(j.title)}</h4><p><strong>Situation:</strong> ${safe(j.situation)}</p>${j.action?`<p><strong>Attempted action:</strong> ${safe(j.action)}</p>`:""}${j.outcome?`<p><strong>Outcome:</strong> ${safe(j.outcome)}</p>`:""}${j.lesson?`<p><strong>Lesson / unresolved:</strong> ${safe(j.lesson)}</p>`:""}</div>`).join("")||'<div class="empty">No journal entries yet.</div>';
+ $("profileName").value=state.profile.name;$("profileTitle").value=state.profile.title;$("profileRank").value=state.profile.rank;$("pointsAvailable").textContent="Available points: "+state.points;
+ $("attributeControls").innerHTML=Object.entries(state.attributes).map(([k,v])=>`<div class="item"><div class="item-main"><div class="item-title">${k.toUpperCase()}</div><div class="item-desc">Current value: ${v}</div></div><button class="action" ${state.points<=0?"disabled":""} onclick="allocateAttribute('${k}')">+1</button></div>`).join("");
+ $("achievementList").innerHTML=state.achievements.length?state.achievements.map(a=>`<div class="item"><span class="gold">✦</span><div class="item-main">${safe(a)}</div></div>`).join(""):'<div class="empty">Achievements will appear as milestones are reached.</div>';
+ $("eventList").innerHTML=state.events.sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<div class="item"><div class="item-main">${safe(e.name)}</div><span class="item-meta">${safe(e.date)}</span></div>`).join("")||'<div class="empty">No upcoming events.</div>';
+ $("inventoryList").innerHTML=state.inventory.map(i=>`<div class="item"><div class="module-icon">◇</div><div class="item-main">${safe(i.name)}</div><span class="item-meta">× ${i.qty}</span></div>`).join("")||'<div class="empty">Your inventory is empty.</div>';
+}
+function practiceSkill(i){const s=state.skills[i];if(!s)return;s.progress+=10;if(s.progress>=100){s.progress-=100;s.level++;gainExp(10);logActivity("Skill level increased: "+s.name)}else logActivity("Practiced skill: "+s.name);save();render();toast("Practice recorded.")}
+$("txDate").value=today();$("bodyDate").value=today();$("workoutDate").value=today();$("eventDate").min=today();
+load();render();
+</script>
+</body>
+</html>
